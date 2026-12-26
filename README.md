@@ -1,6 +1,6 @@
 # The clock stopped at 11:59
 
-An interactive New Year English lesson (A2 / B2). Open `index.html` or the GitHub Pages site.
+An interactive New Year English lesson (A2 / B2): https://paleyka.github.io/New-Year/
 
 - `index.html` – the whole lesson
 - `audio/` – recorded voices (`<station>_<number>_<level>.mp3`)
