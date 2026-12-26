@@ -103,6 +103,15 @@ body.zoom .spot{opacity:0;pointer-events:none}
 .win{position:relative;aspect-ratio:3/4;border:0;padding:0;background:#ffcf7a;border-radius:8px 8px 4px 4px;box-shadow:inset 0 0 30px rgba(180,90,0,.6);color:#3a1f14}
 .win span{position:absolute;inset:0;display:grid;place-items:center;padding:6px;font-size:13px;font-weight:800;text-align:center;line-height:1.3}
 .win .sh{background:#c9e0f2;border:5px solid #f5e9e9;border-radius:8px 8px 4px 4px;transform-origin:left;transition:transform .7s;backface-visibility:hidden;display:grid;place-items:center;font-family:var(--head);font-size:26px;color:#5b6f85;background-image:linear-gradient(90deg,transparent 47%,#f5e9e9 47%,#f5e9e9 53%,transparent 53%),linear-gradient(transparent 47%,#f5e9e9 47%,#f5e9e9 53%,transparent 53%)}
+.win{overflow:hidden}.win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px 8px 4px 4px}.win.now{outline:3px solid var(--gold);outline-offset:3px}
+.room{position:fixed;left:0;top:58px;bottom:14px;width:calc(100vw - min(540px,44vw) - 32px);display:grid;place-items:center;z-index:6;pointer-events:none}
+.rf{position:relative;height:100%;max-width:92%;aspect-ratio:3/4;border:14px solid #f3e6d2;border-bottom-width:22px;border-radius:12px 12px 5px 5px;box-shadow:0 0 0 3px #6b4128,0 0 70px 10px rgba(255,180,80,.35),0 24px 50px rgba(0,0,0,.55);background:#3a2a22;overflow:hidden;pointer-events:auto;animation:roomin .6s cubic-bezier(.2,.8,.3,1)}
+.rf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rg{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,190,90,.55),rgba(255,150,50,.16) 45%,transparent 70%);mix-blend-mode:screen;animation:glow 1.7s ease-in-out infinite alternate;pointer-events:none}.rg.g2{animation-duration:1.1s;animation-delay:-.5s}
+.rx{position:absolute;right:8px;top:8px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(13,23,51,.8);color:#fff;font-size:17px}
+#wtask .room{position:relative;inset:auto;width:auto;margin-bottom:12px}#wtask .rf{height:auto;width:100%;max-width:420px}
+@keyframes roomin{from{opacity:0;transform:scale(.86)}}
+@media(prefers-reduced-motion:reduce){.rf,.rg{animation:none}}
 .win.open .sh{transform:rotateY(-105deg)}
 
 /* tree */
@@ -175,10 +184,20 @@ body.party .lantern{z-index:11}
 .phr{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.phr span{background:rgba(244,195,90,.14);border-radius:8px;padding:5px 10px;font-size:15px}
 details summary{cursor:pointer;color:var(--gold);padding:4px 0}
 .goods button svg{width:44px;height:44px;display:block;margin-bottom:4px}.goods button span{font-size:13px;color:#7a5f4a}
-.g3d{height:clamp(220px,34vh,320px);margin-top:8px;border-radius:12px;background:radial-gradient(circle at 50% 42%,#2f5574,#13283d 72%);display:grid;place-items:center;overflow:hidden;position:relative}
-.g3d::after{content:"";position:absolute;left:28%;right:28%;bottom:7%;height:9%;border-radius:50%;background:rgba(0,0,0,.28);filter:blur(7px);pointer-events:none}
+.g3d{height:clamp(220px,34vh,320px);margin-top:8px;border-radius:12px;background:#2a1a2c;overflow:hidden;position:relative;isolation:isolate}
+.gst{position:absolute;inset:0;display:grid;place-items:center}
+.gst::after{content:"";position:absolute;left:30%;right:30%;bottom:6%;height:8%;border-radius:50%;background:rgba(20,6,6,.5);filter:blur(7px);pointer-events:none}
+.g3d .hearth{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hearth .fl{transform-box:fill-box;transform-origin:50% 100%;animation:flame 1.1s ease-in-out infinite alternate}.hearth .f2{animation-duration:.8s;animation-delay:-.4s}.hearth .f3{animation-duration:1.4s;animation-delay:-.9s}
+.hearth .glow{animation:glow 2.3s ease-in-out infinite alternate}.hearth .g2{animation-duration:1.5s;animation-delay:-.7s}
+.hearth .sp{animation:spark 2.8s linear infinite;opacity:0}.hearth .s2{animation-delay:-1s}.hearth .s3{animation-delay:-1.9s}
+.hearth .bl{animation:glow 1.8s ease-in-out infinite alternate}.hearth .b2{animation-delay:-.9s}
+@keyframes flame{0%{transform:scale(1,.88) skewX(-3deg)}50%{transform:scale(.93,1.06) skewX(3deg)}100%{transform:scale(1.04,.95) skewX(-1deg)}}
+@keyframes glow{from{opacity:.62}to{opacity:1}}
+@keyframes spark{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(9px,-62px)}}
+@media (prefers-reduced-motion:reduce){.hearth *{animation:none!important}}
 .g3d canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;z-index:1;border-radius:12px}.g3d canvas.grab{cursor:grabbing}.g3d canvas:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
-.g3d svg{width:120px;height:120px}
+.gst svg{width:120px;height:120px}
 .lst{background:#fbf3e4;color:#2c1a12}.lst ul{margin:6px 0 0;padding-left:20px}.lst li{margin:4px 0}.lst li.ok{color:#7a6a5a}.lst li span{color:#1f7a4f;font-weight:800}
 .row .btn.sel{outline:3px solid var(--gold)}
 .res{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}.res li{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px}.res svg{width:36px;height:36px;flex:none}.res .y{color:var(--ok)}
@@ -186,6 +205,7 @@ details summary{cursor:pointer;color:var(--gold);padding:4px 0}
 .btn.live{animation:live 1s infinite alternate}@keyframes live{to{box-shadow:0 0 0 6px rgba(226,72,61,.35)}}
 @media(prefers-reduced-motion:reduce){.btn.live{animation:none}}
 /* lie */
+#wheel g{transition:opacity .5s}#wheel g.rode{opacity:.28}
 .lies{display:grid;gap:8px;margin:10px 0}
 .li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:8px 10px;flex-wrap:wrap}
 .li.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(244,195,90,.35)}
@@ -196,6 +216,7 @@ details summary{cursor:pointer;color:var(--gold);padding:4px 0}
 .li .tl{display:flex;gap:6px}
 .li .tl button{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-height:40px}
 .li .tl button.ok{background:rgba(127,216,160,.25);border-color:var(--ok)}
+.li .fix{flex-basis:100%;font-size:15px;color:var(--gold)}.li .tl button:disabled{cursor:default;color:inherit}
 .li .tl button.bad{background:rgba(226,72,61,.25);border-color:var(--red)}
 
 .lie span{cursor:pointer;border-radius:4px;padding:1px 2px;transition:background .2s}
@@ -265,7 +286,7 @@ const S=[
  {id:'stories',name:'Stories',x:790,y:800,z:2.2,intro:'Listen to a short story or read it. Find the person in the picture, then answer.'},
  {id:'overheard',name:'Overheard',x:1000,y:845,z:2.2,intro:'It\'s New Year\'s Eve and everyone is making wishes. Listen, find the person and collect their wish!'},
  {id:'eyewitness',name:'Eyewitness',x:836,y:470,z:'fit',intro:'Look at the square carefully. Then the picture disappears…'},
- {id:'lie',name:'Spot the Lie',x:1300,y:110,z:2,intro:'Three sentences are not true. Can you hear them?'},
+ {id:'lie',name:'Spot the Lie',x:836,y:470,z:'fit',intro:'Some of these sentences are not true. Can you catch them?'},
  {id:'postcard',name:'Postcard',x:430,y:830,z:2.3,intro:'Be someone from the picture. Write a postcard. Don\'t say who you are!'},
  {id:'storytime',name:'Story Time',x:1452,y:868,z:2.9,vig:[70,80],intro:''},
  {id:'world',name:'Around the World',x:215,y:285,z:2.3,intro:'Postcards from friends all over the world! Read each one and guess the country. Collect all the stamps!',bonus:1},
@@ -273,7 +294,7 @@ const S=[
  {id:'clock',name:'Clock Tower',x:838,y:150,z:2.4,intro:''}
 ];
 // hotspot position for the eyewitness lamp (the station zooms out to the whole square)
-const SPOT={eyewitness:[150,110],storytime:[1527,803]};
+const SPOT={eyewitness:[150,110],lie:[1300,110],storytime:[1527,803]};
 const SPOT_COLOR={world:'#06d6a0',lanterns:'#ffb703',carousel:'#ff3b6b',stall:'#1fe5c8',windows:'#a77bff',kitchen:'#ff9a3c',stories:'#3fa9ff',overheard:'#ff4fd8',eyewitness:'#2ee0ff',lie:'#ff6a3d',postcard:'#7b8cff',storytime:'#ff9ad5',clock:'#f4c35a'};
 const GEAR=S.filter(s=>s.id!=='clock'&&!s.bonus);
 let LV='a2';try{LV=localStorage.getItem('clock-lesson-lv')||'a2'}catch(e){}
@@ -298,7 +319,7 @@ S.forEach(s=>{
 
 function drawGears(){
   $('#gears').innerHTML='<span>Gears</span>'+GEAR.map(s=>'<span class="g'+(done[s.id]?' on':'')+'" title="'+esc(s.name)+'"></span>').join('')+'<button class="ghost" id="reset">Reset</button>';
-  $('#reset').onclick=()=>{done={};save();drawGears()};
+  $('#reset').onclick=()=>{done={};save();RODE={a2:[],b2:[]};saveRode();drawGears();if(cur&&cur.id==='carousel')route()};
   S.forEach(s=>$('#sp-'+s.id).classList.toggle('done',!!done[s.id]));
 }
 
@@ -328,6 +349,7 @@ const barH=()=>document.documentElement.style.setProperty('--barh',$('#bar').off
 let timers=[];
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
 const every=(f,ms)=>timers.push(setInterval(f,ms));
+function clearRoom(){document.querySelectorAll('.room').forEach(x=>x.remove())}
 function clearT(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]}
 
 let AU=null;
@@ -416,7 +438,7 @@ const Amb=window.Amb=(()=>{
 function route(){
   if(AU){AU.pause();AU=null}Mic.stop();
   const id=location.hash.slice(1),s=S.find(v=>v.id===id);Amb.go(s&&s.id);
-  clearT();document.body.classList.remove('hidepic');panel.classList.remove('peek');
+  clearT();clearRoom();document.body.classList.remove('hidepic');panel.classList.remove('peek');
   if(!s){cur=null;Char.show(null);document.body.classList.remove('zoom');panel.classList.remove('open');layout();return}
   cur=s;document.body.classList.add('zoom');panel.classList.remove('open');layout();
   $('#pt').textContent=s.name;
@@ -454,6 +476,9 @@ function picker(el,target,r,onOk,box,hint){
 /* ---------- stations ---------- */
 const R={};
 
+// horses that have already asked, per level; kept for the whole lesson, cleared by Reset
+let RODE={a2:[],b2:[]};try{RODE=JSON.parse(sessionStorage.getItem('clock-rode'))||RODE}catch(e){}
+const saveRode=()=>{try{sessionStorage.setItem('clock-rode',JSON.stringify(RODE))}catch(e){}};
 R.carousel=el=>{
   const B2=LV==='b2';
   const H=[['Snowball','Do you like winter? Why or why not?','Would you rather spend New Year in a snowy village or on a tropical beach? Convince us.'],
@@ -467,22 +492,25 @@ R.carousel=el=>{
   const cols=['#e2483d','#fbf3e4','#2f5fa7','#f4c35a'],n=H.length,a=360/n;
   const seg=H.map((h,i)=>{
     const a0=(i*a-90)*Math.PI/180,a1=((i+1)*a-90)*Math.PI/180,m=((i+.5)*a-90)*Math.PI/180,tx=100+62*Math.cos(m),ty=100+62*Math.sin(m);
-    return `<path d="M100 100L${100+95*Math.cos(a0)} ${100+95*Math.sin(a0)}A95 95 0 0 1 ${100+95*Math.cos(a1)} ${100+95*Math.sin(a1)}Z" fill="${cols[i%4]}"/>`+
-    `<text x="${tx}" y="${ty}" transform="rotate(${(i+.5)*a} ${tx} ${ty})" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="800" fill="${i%2?'#3a1f14':'#fff'}">${h[0]}</text>`}).join('');
+    return `<g data-h="${i}"><path d="M100 100L${100+95*Math.cos(a0)} ${100+95*Math.sin(a0)}A95 95 0 0 1 ${100+95*Math.cos(a1)} ${100+95*Math.sin(a1)}Z" fill="${cols[i%4]}"/>`+
+    `<text x="${tx}" y="${ty}" transform="rotate(${(i+.5)*a} ${tx} ${ty})" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="800" fill="${i%2?'#3a1f14':'#fff'}">${h[0]}</text></g>`}).join('');
   // recordings: audio/carousel_intro_a2.mp3, audio/carousel_01_a2.mp3 … (a missing file is simply skipped)
   const say=(name,then)=>{if(AU)AU.pause();AU=new Audio(`audio/carousel_${name}_${LV}.mp3`);AU.onended=()=>then&&then();AU.onerror=AU.onended;AU.play().catch(()=>AU.onerror())};
   el.innerHTML=`<div class="row" style="margin:0 0 8px"><button class="pl sm" id="rint" aria-label="Play the host again">▶</button><p class="small" style="margin:0;flex:1">${B2?'Ladies and gentlemen, hold on to your hats! Let\'s see which horse has a question for you.':'Round and round we go! Which horse is yours?'}</p></div>
   <div id="wheelbox"><svg id="wheel" viewBox="0 0 200 200"><circle cx="100" cy="100" r="99" fill="#f4c35a"/>${seg}<circle cx="100" cy="100" r="16" fill="#0d1733" stroke="#f4c35a" stroke-width="3"/></svg></div>
-  <div class="row" style="justify-content:center"><button class="btn" id="spin">Spin!</button></div><div id="q"></div>`;
+  <div class="row" style="justify-content:center"><button class="btn" id="spin">Spin!</button></div><p class="small" id="rode" style="text-align:center;margin:0 0 8px"></p><div id="q"></div>`;
+  const lvl=LV,mark=()=>{const u=RODE[lvl];el.querySelectorAll('[data-h]').forEach(g=>g.classList.toggle('rode',u.includes(+g.dataset.h)));
+    $('#rode').textContent=u.length>=n?'All the horses have asked their questions. Spin to start a new round!':u.length?`${n-u.length} ${n-u.length===1?'horse':'horses'} still waiting`:''};mark();let last=-1;
   let rot=0;const T=B2?90:60;
   later(()=>say('intro'),900);
   $('#rint').onclick=()=>say('intro');
   $('#spin').onclick=()=>{Amb.spin(4200);
-    clearT();const i=Math.floor(Math.random()*n);
+    clearT();if(RODE[lvl].length>=n){last=RODE[lvl][n-1];RODE[lvl]=[];mark()}
+    const free=H.map((_,k)=>k).filter(k=>!RODE[lvl].includes(k)&&k!==last),i=free[Math.floor(Math.random()*free.length)];last=-1;$('#spin').disabled=true;
     rot+=360*5+((360-(i+.5)*a)-(rot%360)+360)%360;
     $('#wheel').style.transform=`rotate(${rot}deg)`;$('#q').innerHTML='';
     later(()=>{
-      const nm=String(i+1).padStart(2,'0');
+      const nm=String(i+1).padStart(2,'0');RODE[lvl].push(i);saveRode();mark();$('#spin').disabled=false;
       $('#q').innerHTML=`<div class="card"><div class="row" style="margin:0 0 4px"><button class="pl sm" id="rq" aria-label="Play the question again">▶</button><span class="small">${H[i][0]} asks:</span></div><div class="big">${esc(B2?H[i][2]:H[i][1])}</div><div class="row"><div class="timer" style="flex:1"><i id="ti"></i></div><b id="tn">${T}</b></div></div>`;
       let started=false;
       const go=()=>{if(started)return;started=true;let t=T;every(()=>{t--;if(t<0)return;$('#tn').textContent=t||'Time!';$('#ti').style.width=t/T*100+'%'},1000)};
@@ -641,6 +669,8 @@ const Mic={on:!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&wi
     m.onstop=()=>{s.getTracks().forEach(t=>t.stop());if(REC===r)REC=null;if(!r.drop)done(URL.createObjectURL(new Blob(parts,{type:m.mimeType})))};m.start()}};
 
 // ---- Market Stall: a guided conversation, one step at a time ----
+// a room with a fireplace behind the 3D present
+const HEARTH=`<svg class="hearth" viewBox="0 0 500 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="hg"><stop offset="0" stop-color="#ffb04a" stop-opacity=".75"/><stop offset=".5" stop-color="#ff7a2e" stop-opacity=".25"/><stop offset="1" stop-color="#ff7a2e" stop-opacity="0"/></radialGradient><radialGradient id="hd"><stop offset="0" stop-color="#1a1230" stop-opacity=".55"/><stop offset="1" stop-color="#1a1230" stop-opacity="0"/></radialGradient></defs><rect width="500" height="300" fill="#33456b"/><path d="M190 0h18v256h-18zM244 0h18v256h-18zM298 0h18v256h-18zM352 0h18v256h-18zM406 0h18v256h-18zM460 0h18v256h-18z" fill="#2c3c60"/><g><rect x="226" y="22" width="112" height="116" fill="#7a4322"/><rect x="233" y="29" width="98" height="102" fill="#16244a"/><path d="M233 131v-22l20-9 22 10 24-13 32 12v22z" fill="#dfe6f4"/><g fill="#fff"><circle cx="248" cy="48" r="1.8"/><circle cx="268" cy="70" r="1.6"/><circle cx="292" cy="44" r="2"/><circle cx="316" cy="62" r="1.7"/><circle cx="306" cy="84" r="1.5"/><circle cx="250" cy="88" r="1.6"/></g><path d="M279.500 29h5v102h-5zM233 77.500h98v5h-98z" fill="#7a4322"/><path d="M218 138h128v8h-128z" fill="#fbeed6"/></g><rect x="-10" y="0" width="184" height="80" fill="#8a3f34"/><path d="M-10 0h184v80h-184z" fill="#5d2c33" opacity=".55"/><g fill="#5d2c2a"><rect x="-10" y="98" width="188" height="164"/></g><rect x="-6" y="104" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="23" y="104" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="52" y="104" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="81" y="104" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="110" y="104" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="139" y="104" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="168" y="104" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="-20" y="117" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="9" y="117" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="38" y="117" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="67" y="117" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="96" y="117" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="125" y="117" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="154" y="117" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="-6" y="130" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="23" y="130" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="52" y="130" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="81" y="130" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="110" y="130" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="139" y="130" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="168" y="130" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="-20" y="143" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="9" y="143" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="38" y="143" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="67" y="143" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="96" y="143" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="125" y="143" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="154" y="143" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="-6" y="156" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="23" y="156" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="52" y="156" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="81" y="156" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="110" y="156" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="139" y="156" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="168" y="156" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="-20" y="169" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="9" y="169" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="38" y="169" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="67" y="169" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="96" y="169" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="125" y="169" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="154" y="169" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="-6" y="182" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="23" y="182" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="52" y="182" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="81" y="182" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="110" y="182" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="139" y="182" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="168" y="182" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="-20" y="195" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="9" y="195" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="38" y="195" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="67" y="195" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="96" y="195" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="125" y="195" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="154" y="195" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="-6" y="208" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="23" y="208" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="52" y="208" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="81" y="208" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="110" y="208" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="139" y="208" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="168" y="208" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="-20" y="221" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="9" y="221" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="38" y="221" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="67" y="221" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="96" y="221" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="125" y="221" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="154" y="221" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="-6" y="234" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="23" y="234" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="52" y="234" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="81" y="234" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="110" y="234" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="139" y="234" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="168" y="234" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="-20" y="247" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="9" y="247" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="38" y="247" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="67" y="247" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="96" y="247" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="125" y="247" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="154" y="247" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="-6" y="260" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="23" y="260" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="52" y="260" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="81" y="260" width="25" height="10" rx="1.5" fill="#a9553f"/><rect x="110" y="260" width="25" height="10" rx="1.5" fill="#9a4a3a"/><rect x="139" y="260" width="25" height="10" rx="1.5" fill="#8a3f34"/><rect x="168" y="260" width="25" height="10" rx="1.5" fill="#a9553f"/><path d="M30 262v-92q0-32 54-32t54 32v92z" fill="#2a1216"/><path d="M30 262v-92q0-32 54-32t54 32v92" fill="none" stroke="#d9a066" stroke-width="6"/><circle class="glow" cx="84" cy="226" r="62" fill="url(#hg)"/><g transform="translate(84 252)"><path class="fl" d="M-32 0q-10-26 6-44 2 14 12 20 2-30 16-46 4 26 16 36 6-8 6-18 18 26 8 52z" fill="#e2562a"/><path class="fl f2" d="M-22 0q-6-18 6-30 2 10 8 14 2-20 11-32 3 20 12 28 10 10 5 20z" fill="#f79a34"/><path class="fl f3" d="M-11 0q-4-14 5-22 2 6 5 6 1-10 6-16 9 16 6 32z" fill="#ffe08a"/></g><path d="M44 250l78-6 2 9-78 7z" fill="#6b3a20"/><path d="M48 243l76 9-2 9-76-9z" fill="#4e2816"/><g fill="#ffd76a"><circle class="sp" cx="72" cy="212" r="1.8"/><circle class="sp s2" cx="92" cy="206" r="1.6"/><circle class="sp s3" cx="84" cy="214" r="1.5"/></g><path d="M-10 78h196v14h-196z" fill="#7a4322"/><path d="M-10 78h196v4h-196z" fill="#a9652f"/><g><rect x="22" y="50" width="11" height="28" fill="#fbeed6"/><rect x="42" y="58" width="11" height="20" fill="#d9827a"/><path class="fl" d="M27.500 48q-6-6 0-15 6 9 0 15z" fill="#ffd76a"/><path class="fl f2" d="M47.500 56q-5-5 0-13 5 8 0 13z" fill="#ffd76a"/><circle class="glow g2" cx="38" cy="44" r="30" fill="url(#hg)" opacity=".7"/></g><path d="M120 78l16-34 16 34z" fill="#1f5a3a"/><path d="M125 62l11-24 11 24z" fill="#2f7a4f"/><path d="M136 28l2.600 6 6 .4-4.600 4 1.500 6-5.500-3.300-5.500 3.300 1.500-6-4.600-4 6-.4z" fill="#f6cf6a"/><path d="M4 88l-9 11 9-3 9 3z" fill="#1f5a3a"/><path d="M15 91l-9 11 9-3 9 3z" fill="#2f7a4f"/><path d="M26 93l-9 11 9-3 9 3z" fill="#1f5a3a"/><path d="M37 94l-9 11 9-3 9 3z" fill="#2f7a4f"/><path d="M48 93l-9 11 9-3 9 3z" fill="#1f5a3a"/><path d="M59 91l-9 11 9-3 9 3z" fill="#2f7a4f"/><path d="M70 88l-9 11 9-3 9 3z" fill="#1f5a3a"/><path d="M81 91l-9 11 9-3 9 3z" fill="#2f7a4f"/><path d="M92 93l-9 11 9-3 9 3z" fill="#1f5a3a"/><path d="M103 94l-9 11 9-3 9 3z" fill="#2f7a4f"/><path d="M114 93l-9 11 9-3 9 3z" fill="#1f5a3a"/><path d="M125 91l-9 11 9-3 9 3z" fill="#2f7a4f"/><path d="M136 88l-9 11 9-3 9 3z" fill="#1f5a3a"/><path d="M147 91l-9 11 9-3 9 3z" fill="#2f7a4f"/><path d="M158 93l-9 11 9-3 9 3z" fill="#1f5a3a"/><path d="M169 94l-9 11 9-3 9 3z" fill="#2f7a4f"/><circle class="bl" cx="10" cy="102" r="3" fill="#ffd76a"/><circle class="bl b2" cx="32" cy="106" r="3" fill="#ff8a5c"/><circle class="bl" cx="54" cy="102" r="3" fill="#ffd76a"/><circle class="bl b2" cx="76" cy="104" r="3" fill="#ff8a5c"/><circle class="bl" cx="98" cy="107" r="3" fill="#ffd76a"/><circle class="bl b2" cx="120" cy="103" r="3" fill="#ff8a5c"/><circle class="bl" cx="142" cy="102" r="3" fill="#ffd76a"/><circle class="bl b2" cx="164" cy="106" r="3" fill="#ff8a5c"/><g><path d="M146 106h18v28q0 5 7 6 6 2 4 8-1 6-9 6h-12q-8 0-8-9z" fill="#c5352c"/><path d="M143 102h24v11h-24z" fill="#fbeed6"/></g><g><path d="M440 62l30 44h-14l24 36h-16l26 38h-18l32 48h-136l32-48h-18l28-38h-16l24-36h-12z" fill="#1f5a3a"/><path d="M440 62l8 44h22zM440 106l14 36h26zM440 142l18 38h32zM440 180l22 48h42z" fill="#2f7a4f"/><path d="M430 228h20v24h-20z" fill="#5e2a13"/><path d="M440 40l5.500 12.500 13.500 1.200-10.200 9 3 13.300-11.800-7-11.800 7 3-13.300-10.200-9 13.500-1.200z" fill="#f6cf6a"/><circle class="bl" cx="430" cy="92" r="3" fill="#ffd76a"/><circle class="bl b2" cx="446" cy="112" r="3.4" fill="#ff7a5c"/><circle class="bl" cx="418" cy="128" r="3.2" fill="#ffd76a"/><circle class="bl b2" cx="438" cy="146" r="3.6" fill="#f6cf6a"/><circle class="bl" cx="462" cy="152" r="3.2" fill="#ff7a5c"/><circle class="bl b2" cx="408" cy="170" r="3.6" fill="#ffd76a"/><circle class="bl" cx="432" cy="184" r="3.4" fill="#ff7a5c"/><circle class="bl b2" cx="458" cy="190" r="3.6" fill="#ffd76a"/><circle class="bl" cx="478" cy="178" r="3.2" fill="#ffd76a"/><circle class="bl b2" cx="398" cy="214" r="3.6" fill="#ff7a5c"/><circle class="bl" cx="424" cy="222" r="3.4" fill="#ffd76a"/><circle class="bl b2" cx="452" cy="226" r="3.8" fill="#ff7a5c"/><circle class="bl" cx="480" cy="218" r="3.4" fill="#ffd76a"/></g><path d="M0 250h500v50h-500z" fill="#6b3a24"/><path d="M0 250h500v4h-500z" fill="#8c5230"/><path d="M0 270h500v2h-500zM0 286h500v2h-500z" fill="#552c1c"/><g><rect x="380" y="226" width="42" height="34" fill="#c5352c"/><path d="M397 226h8v34h-8z" fill="#f6cf6a"/><path d="M401 226q-14-12-14-2zM401 226q14-12 14-2z" fill="#f6cf6a"/><rect x="456" y="234" width="38" height="26" fill="#fbeed6"/><path d="M472 234h7v26h-7z" fill="#c5352c"/></g><ellipse cx="250" cy="282" rx="132" ry="17" fill="#8f1f1f"/><ellipse cx="250" cy="282" rx="118" ry="13" fill="none" stroke="#f6cf6a" stroke-width="2.500"/><ellipse class="glow g2" cx="110" cy="262" rx="150" ry="34" fill="url(#hg)" opacity=".6"/><ellipse cx="250" cy="150" rx="130" ry="130" fill="url(#hd)"/></svg>`;
 R.stall=el=>{
   const B2=LV==='b2',PRICE=4,t=(a,b)=>B2?b:a;
   const G=['hot apple punch','gingerbread heart','glass bauble','red mittens','roasted chestnuts','snow globe','candy canes','warm socks','wooden nutcracker','scented candle','golden star','toy train'];
@@ -750,7 +780,7 @@ R.stall=el=>{
       b.querySelectorAll('[data-g]').forEach(q=>q.classList.toggle('sel',q===c));
       const left=WHO.filter(w=>got[w[0]]===undefined);
       const gi=G.indexOf(g),ph=LOOK[gi][B2?1:0].map(x=>`<span>${esc(x)}</span>`).join('');
-      $('#ans').innerHTML=`<div class="card"><b class="big" style="font-size:20px">${cap(g)}</b><div class="g3d" id="g3d">${ICON[gi]}</div>
+      $('#ans').innerHTML=`<div class="card"><b class="big" style="font-size:20px">${cap(g)}</b><div class="g3d">${HEARTH}<div class="gst" id="g3d">${ICON[gi]}</div></div>
         <p class="small" id="ghint" style="text-align:center;margin:4px 0 8px">&nbsp;</p>
         <p style="margin:0 0 4px"><b>${t('Turn it around. What is it like?','Turn it around and describe it to someone who can\'t see it.')}</b></p>${B2?`<details><summary>Need a phrase?</summary><div class="phr">${ph}</div></details>`:`<div class="phr">${ph}</div>`}</div>
         <div class="card"><b>Who is ${the(g)} for?</b><div class="row" id="fw">${left.map((w,i)=>`<button class="btn alt" data-w="${i}">${cap(w[0])}</button>`).join('')}</div></div><div id="ask"></div>`;
@@ -785,11 +815,28 @@ R.stall=el=>{
 };
 
 R.windows=el=>{
-  const B2=LV==='b2';
-  const W=B2?['smoke · open window · someone shouting','wrapping paper everywhere · silence','two suitcases · a ringing phone','a candle · one plate · one glass','music stopped · everyone staring at the door','a ladder · a red hat · a footprint on the roof']
-   :['kitchen · cookies · burn · panic','cat · tree · climb · fall','grandma · video call · laugh','boy · letter · Santa · write','dog · present · eat · paper','family · dance · music · loud'];
-  el.innerHTML=`<p class="small">${B2?'Behind each window there are only clues. What has happened? Use: <i>They must be… · Someone might have… · It can\'t be… · It looks as if…</i>':'Open a window and tell us what is happening. Use: <i>A woman is… · They are… · The cat isn\'t…</i>'}</p><div class="wins">`+W.map((w,i)=>`<button class="win" aria-label="Window ${i+1}"><span>${esc(w)}</span><span class="sh">${i+1}</span></button>`).join('')+'</div>';
-  el.querySelectorAll('.win').forEach(b=>b.onclick=()=>b.classList.toggle('open'));
+  const B2=LV==='b2',t=(a,b)=>B2?b:a;
+  // [picture, title, A2 words, A2 example, B2 clues, B2 question, B2 example, lights: x%, y%, size%, sound]
+  const W=[
+    ['cookies','The kitchen','woman · cookies · burn · panic','A woman is standing in the kitchen. She is holding a tray. The cookies are black! She isn\'t happy.','smoke · an open oven · a face full of horror','What has gone wrong, and what was she doing five minutes ago?','She must have forgotten about the cookies. She might have been chatting on the phone. They can\'t be for her: she looks far too upset!',[[88,53,34],[72,31,20]],''],
+    ['cat','The cat','cat · tree · climb · fall','A cat is climbing the Christmas tree. The tree is falling. A red ball is falling too!','a leaning tree · a falling bauble · guilty eyes','What is about to happen, and who will get the blame?','The cat must have been after the star. The tree is bound to fall. The family must have left it alone for too long.',[[51,12,26],[40,6,34]],''],
+    ['gran','The armchair','grandma · video call · laugh','Grandma is sitting in an armchair. She is talking to a girl on a video call. They are laughing.','a tablet · a hand on her heart · tears of laughter','Who is on the screen, and what has she just said?','It must be her granddaughter. She might have told a family joke. They can\'t have seen each other for a while.',[[74,41,36]],''],
+    ['boy','The letter','boy · letter · Santa · write','A boy is sitting at the table. He is writing a letter to Santa. A candle is burning.','one candle · an empty page · a secret smile','What is he asking for, and why is he still up?','Everyone else must be asleep. He may be asking for something you can\'t buy. He can\'t have written much yet: the page is empty.',[[74,31,44],[3,21,14]],''],
+    ['dog','The presents','dog · present · open · paper','A dog is opening a present. It is eating the paper. The dog isn\'t sorry!','torn paper · an open box · no shame at all','Whose present was it, and what was inside?','There must have been a sausage in the box. The owners can\'t have noticed yet. He might have done this last year too!',[[53,62,40],[41,20,20]],'rnd_dog1'],
+    ['dance','The party','family · dance · music · loud','The family is dancing. The radio is playing music. Everybody is happy.','an old radio · confetti · four very different dancers','What song is playing, and what are they celebrating?','It must be a song they all know by heart. Grandpa might have been a dancer once. The neighbours can\'t be asleep!',[[50,12,60]],'']];
+  const wide=()=>matchMedia('(min-width:900px)').matches;let cur_=-1;
+  el.innerHTML=`<p class="small">${t('Open a window and tell us what is happening. Use: <i>A woman is… · They are… · The cat isn\'t…</i>','Open a window. What has happened, and what might happen next? Use: <i>They must have… · Someone might be… · It can\'t have been…</i>')}</p><div id="wtask"></div><div class="wins">${W.map((w,i)=>`<button class="win" data-i="${i}" aria-label="Window ${i+1}"><img src="rooms/${w[0]}.webp" alt="" loading="lazy"><span class="sh">${i+1}</span></button>`).join('')}</div>`;
+  const wins=[...el.querySelectorAll('.win')],task=$('#wtask');
+  const close=()=>{document.querySelectorAll('.room').forEach(x=>x.remove());task.innerHTML='';wins.forEach(b=>b.classList.remove('now'));cur_=-1};
+  const open=i=>{const w=W[i],first=!wins[i].classList.contains('open');close();cur_=i;wins[i].classList.add('open','now');
+    const r=document.createElement('div');r.className='room';
+    r.innerHTML=`<div class="rf"><img src="rooms/${w[0]}.webp" alt="${esc(w[3].split('.')[0])}">${w[7].map((g,k)=>`<i class="rg${k%2?' g2':''}" style="left:${g[0]}%;top:${g[1]}%;width:${g[2]}%"></i>`).join('')}<button class="rx" aria-label="Close the window">✕</button></div>`;
+    task.innerHTML=`<div class="card"><b class="big" style="font-size:20px">${i+1}. ${esc(w[1])}</b><p style="margin:6px 0"><b>${esc(t(w[2],w[4]))}</b></p><p style="margin:6px 0">${esc(t('What is happening? Say three sentences.',w[5]))}</p><details><summary>${t('Show an example','Show some ideas')}</summary><p style="margin:6px 0 0">${esc(t(w[3],w[6]))}</p></details></div>`;
+    if(wide())document.body.appendChild(r);else task.prepend(r);
+    r.querySelector('.rx').onclick=()=>{close();wins[i].focus()};
+    if(first&&w[8])later(()=>{if(cur_===i)Amb.shot(w[8],.5)},700);
+    (wide()?task:r).scrollIntoView({block:'nearest',behavior:'smooth'})};
+  wins.forEach((b,i)=>b.onclick=()=>cur_===i?close():open(i));
 };
 
 R.kitchen=el=>{
@@ -889,36 +936,55 @@ R.kitchen=el=>{
 };
 
 R.lie=el=>{
-  const B2=LV==='b2';
-  const T=B2?[['It\'s clearly the middle of winter, and snow is falling steadily over the old town.'],['Towering above the rooftops is a soft pink clock tower with a dark pointed spire.'],['The carousel has two levels, and its roof is striped black and white.'],['Every single horse on the carousel is painted jet black.','They\'re white.'],['On the left stands a tall pink house, its windows full of toys and people.'],['Judging by the empty square, most people must have gone home already.','The square is full of people.'],['The bare trees on either side are wrapped in tiny lights.'],['Hardly anyone is carrying shopping bags.','Lots of people are carrying bags.'],['At the front, a child is being pulled across the snow on a sled.'],['Nobody seems to be in a hurry, despite the cold.']]
-   :[['It\'s a snowy evening in the old square.'],['There is a tall clock tower. It is pink.'],['There is a carousel in the middle of the square.'],['The horses on the carousel are brown.','They\'re white.'],['There are big Christmas trees behind the carousel.'],['It\'s raining.','It\'s snowing.'],['People are wearing coats and hats.'],['There are market stalls with red and white roofs.'],['All the shop windows are closed and dark.','They\'re bright and full of light.'],['A little girl in a red coat is near the carousel.']];
-  // listening version: each sentence is a recording (audio/lie_a2_01.mp3 …); without a file the text is shown instead
-  let found=0,wrong=0,seq=false;
-  el.innerHTML=`<p class="small" style="margin-top:-6px">${B2?'Listen to each sentence and look at the picture. Is it true, or is it a lie?':'Listen. Look at the picture. True or lie?'}</p>
-  <div class="row"><button class="btn" id="pall">Play all</button><button class="btn alt" id="stx">Show all text</button></div>
-  <div class="lies">${T.map((t,i)=>`<div class="li" data-i="${i}"><button class="pl" aria-label="Play sentence ${i+1}">▶</button><span class="lt"><b>${i+1}.</b> <span class="tx" hidden>${esc(t[0])}</span><span class="hd">Sentence ${i+1}</span></span><span class="tl"><button data-v="t">True</button><button data-v="l">Lie!</button></span></div>`).join('')}</div>
-  <div class="row"><b id="lf">Lies found: 0 / 3</b><button class="btn alt" id="lw">What is true?</button></div><p id="lt" class="small" hidden>${esc(T.filter(t=>t[1]).map(t=>t[1]).join(' '))}</p>`;
-  const rows=[...el.querySelectorAll('.li')];
+  const B2=LV==='b2',t=(a,b)=>B2?b:a;
+  // [recording number, sentence, what is true (only for lies), where to look: x, y, zoom]
+  // every sentence is what the recording audio/lie_<level>_<number>.mp3 really says, checked against the picture
+  const T=B2?[
+    [1,'It\'s clearly the middle of winter, and snow is falling steadily over the old town.',0,[420,200,1.5]],
+    [4,'Every single horse on the carousel is painted jet black.','The horses are white, with red saddles.',[840,680,2.6]],
+    [2,'Towering above the rooftops is a soft pink clock tower with a dark pointed spire.',0,[838,150,2.4]],
+    [7,'The bare trees on either side are wrapped in tiny lights.',0,[1330,250,2]],
+    [6,'Judging by the empty square, most people must have gone home already.','The square is packed with people.',[850,830,1.9]],
+    [9,'There\'s a flower shop on the right, decorated with a green garland.','There are market stalls on the right, not a flower shop.',[1500,640,2.1]],
+    [8,'Hardly anyone is carrying shopping bags.',0,[850,840,2.3]]
+  ]:[
+    [7,'People are wearing coats and hats.',0,[850,840,2.3]],
+    [4,'The horses on the carousel are brown.','The horses are white.',[840,680,2.6]],
+    [5,'There are big Christmas trees behind the carousel.',0,[840,330,1.9]],
+    [9,'The café on the left is closed and dark.','The windows on the left are bright. The lights are on.',[440,720,2.2]],
+    [10,'A little girl in a red coat is near the carousel.',0,[726,790,3.2]],
+    [6,'It\'s raining.','It\'s snowing.',[420,200,1.5]],
+    [8,'There is a flower shop on the right.','There are market stalls on the right.',[1500,640,2.1]]
+  ];
+  const N=T.length,LIES=T.filter(x=>x[2]).length,home=cur;
+  const look=f=>{cur=f?{...home,x:f[0],y:f[1],z:f[2],vig:[50,50]}:home;layout();$('#lz').hidden=!f};
+  let found=0,left=N,first=0,run=0,all=false;
+  el.innerHTML=`<p class="small" style="margin-top:-6px">${t('Listen and look at the picture. Is it true, or is it a lie?','Listen to each sentence and compare it with the picture. Is it true, or is it a lie?')}</p>
+  <div class="row"><button class="btn" id="pall">Play all</button><button class="btn alt" id="stx">Show all text</button><button class="btn alt" id="lz" hidden>See the whole square</button></div>
+  <div class="lies">${T.map((x,i)=>`<div class="li" data-i="${i}"><button class="pl" aria-label="Play sentence ${i+1}">▶</button><span class="lt"><b>${i+1}.</b> <span class="tx" hidden>${esc(x[1])}</span><span class="hd">Sentence ${i+1}</span></span><span class="tl"><button data-v="t">True</button><button data-v="l">Lie!</button></span><span class="fix" hidden></span></div>`).join('')}</div>
+  <p style="margin:6px 0"><b id="lf" aria-live="polite">Lies found: 0 / ${LIES}</b></p><div id="lend"></div>`;
+  const rows=[...el.querySelectorAll('.li')],pall=$('#pall');
   const reveal=r=>{r.querySelector('.tx').hidden=false;r.querySelector('.hd').hidden=true};
-  const play=(i,then)=>{
-    if(AU)AU.pause();rows.forEach(r=>r.classList.remove('on'));const r=rows[i];r.classList.add('on');
-    AU=new Audio(`audio/lie_${LV}_${String(i+1).padStart(2,'0')}.mp3`);
-    AU.onended=()=>{r.classList.remove('on');then&&then()};
-    AU.onerror=()=>{reveal(r);r.classList.add('noaudio');AU.onended()};
-    AU.play().catch(()=>AU.onerror());
-  };
-  const playFrom=i=>{if(!seq||i>=rows.length){seq=false;$('#pall').textContent='Play all';return}play(i,()=>later(()=>playFrom(i+1),1500))};
-  $('#pall').onclick=()=>{if(seq){seq=false;clearT();if(AU)AU.pause();rows.forEach(r=>r.classList.remove('on'));$('#pall').textContent='Play all';return}seq=true;$('#pall').textContent='Stop';playFrom(0)};
+  const quiet=()=>{run++;all=false;clearT();if(AU)AU.pause();rows.forEach(r=>r.classList.remove('on'));pall.textContent='Play all'};
+  const play=(i,then)=>{const me=run,r=rows[i];r.classList.add('on');voice('lie_'+LV+'_'+pad2(T[i][0]),(ok,why)=>{
+    if(me!==run||!r.isConnected)return;r.classList.remove('on');if(!ok&&why==='load')reveal(r);then&&then()})};
+  const pad2=n=>String(n).padStart(2,'0');
+  pall.onclick=()=>{if(all){quiet();return}quiet();all=true;pall.textContent='Stop';look(null);
+    const step=i=>{if(i>=N){quiet();return}rows[i].scrollIntoView({block:'nearest',behavior:'smooth'});play(i,()=>later(()=>step(i+1),2500))};step(0)};
   $('#stx').onclick=()=>rows.forEach(reveal);
+  $('#lz').onclick=()=>look(null);
   el.querySelector('.lies').onclick=e=>{
-    const b=e.target.closest('button');if(!b)return;const r=b.closest('.li'),i=+r.dataset.i;
-    if(b.classList.contains('pl')){seq=false;$('#pall').textContent='Play all';play(i);return}
-    if(r.dataset.a)return;const lie=!!T[i][1],ok=(b.dataset.v==='l')===lie;
-    if(!ok){wrong++;b.classList.remove('t');void b.offsetWidth;b.classList.add('t','bad');return}
-    r.dataset.a=1;b.classList.add('ok');reveal(r);if(lie){r.classList.add('f');found++}
-    $('#lf').textContent='Lies found: '+found+' / 3'+(found===3?' — well done! Now correct them.':'');
+    const b=e.target.closest('button');if(!b)return;const r=b.closest('.li'),i=+r.dataset.i,x=T[i],fix=r.querySelector('.fix');
+    if(b.classList.contains('pl')){quiet();if(!r.dataset.a)look(null);play(i);return}
+    if(r.dataset.a)return;const lie=!!x[2];
+    if((b.dataset.v==='l')!==lie){r.dataset.w=1;b.classList.remove('t');void b.offsetWidth;b.classList.add('t','bad');fix.hidden=false;fix.textContent='Look again! Here is the right place in the picture.';look(x[3]);return}
+    r.dataset.a=1;left--;if(!r.dataset.w)first++;r.querySelectorAll('.tl button').forEach(q=>{q.classList.remove('bad');q.disabled=true});b.classList.add('ok');reveal(r);look(x[3]);
+    if(lie){found++;r.classList.add('f');fix.hidden=false;fix.innerHTML=t('Say what is true. ','Correct it out loud. ')+'<button class="ghost" data-fix>Check</button>';fix.querySelector('button').onclick=ev=>{ev.stopPropagation();fix.innerHTML='<b>'+esc(x[2])+'</b>'}}
+    else fix.hidden=true;
+    $('#lf').textContent=`Lies found: ${found} / ${LIES}`;
+    if(!left){$('#lend').innerHTML=`<div class="card"><b class="big" style="font-size:20px">${first===N?'Perfect! Nothing gets past you.':'Well done! You found all the lies.'}</b><p style="margin:6px 0 0">Right the first time: <b>${first} / ${N}</b></p><p style="margin:6px 0 0">${t('Your turn: say two true sentences and one lie about the picture. Can the others find it?','Your turn: describe the picture in three sentences and hide one believable lie. Can the others catch you?')}</p></div>`;later(()=>$('#lend').scrollIntoView({block:'nearest',behavior:'smooth'}),900)}
   };
-  $('#lw').onclick=()=>{$('#lt').hidden=false};
+  preload(T.map(x=>'lie_'+LV+'_'+pad2(x[0])));
 };
 
 R.postcard=el=>{
@@ -979,9 +1045,11 @@ R.storytime=el=>{
 // plays audio/<name>_<level>.mp3; a missing file just moves on
 // then(ok, why): ok=false when nothing was heard; a failed or stuck download is tried once more
 const CLIP={};
-const preload=names=>names.forEach(n=>{const k=n+'_'+LV;if(!CLIP[k])fetch(`audio/${k}.mp3`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{CLIP[k]=URL.createObjectURL(b)}).catch(()=>{})});
+// most files end with the level (stall_bye_a2); some have it inside (lie_a2_04)
+const fileOf=n=>n.includes('_'+LV)?n:n+'_'+LV;
+const preload=names=>names.forEach(n=>{const k=fileOf(n);if(!CLIP[k])fetch(`audio/${k}.mp3`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{CLIP[k]=URL.createObjectURL(b)}).catch(()=>{})});
 function voice(name,then,again){
-  if(AU)AU.pause();const k=name+'_'+LV,a=AU=new Audio(CLIP[k]||`audio/${k}.mp3${again?'?again':''}`);let over=false,heard=false;
+  if(AU)AU.pause();const k=fileOf(name),a=AU=new Audio(CLIP[k]||`audio/${k}.mp3${again?'?again':''}`);let over=false,heard=false;
   const fin=(ok,why)=>{if(over)return;over=true;clearTimeout(w);then&&then(ok,why)};
   const retry=()=>{if(over)return;if(AU!==a||again){fin(false,'load');return}over=true;clearTimeout(w);setTimeout(()=>{if(AU===a)voice(name,then,true)},300)};
   const w=setTimeout(()=>{if(!heard&&!a.paused)retry()},6000);
