@@ -1,0 +1,20 @@
+Background sounds used on the site.
+
+From Pixabay (Pixabay Content License), trimmed, levelled and mixed:
+bg_square         farmers-market-18075, freesound_community
+loc_carousel      carousel-52537, freesound_community
+loc_kitchen       cooking-food-organic-sound-632586, drishyadipshalinp; the rest is synthesised
+loc_train         ff-steam-whistle-643799, flutie8211
+rnd_snow1         footsteps-in-the-snow-499652, dragon-studio
+rnd_snow2         footsteps-in-snow-102042, freesound_community
+rnd_kids1         children-giggling-and-laughing-547379, chrysalyn
+rnd_kids2         children-giggling-kids-laughing-hd-378111, virtual_vibes
+rnd_dog1, rnd_dog2  dog-barking-in-distant-502555 and 502553, fixtheaudio
+rnd_horse         2-horse-carriage-41976, freesound_community
+rnd_carriage      creaky-carriage-637020, o0specter0o
+fin_fireworks     fireworks-29629, freesound_community
+
+Made for this site by synthesis:
+bg_wind, loc_clock, loc_fire, loc_chimes, rnd_sleigh, sfx_door, sfx_coins, fin_bell
+
+3D presents in the Market Stall: drawn for this site (lib/gifts.js) with three.js r160 (MIT licence, lib/three.LICENSE.txt).

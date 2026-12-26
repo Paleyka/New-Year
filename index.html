@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The clock stopped at 11:59</title>
+<meta name="claude:search" content="An interactive New Year English lesson built on a painting of a snowy town square with a carousel and a clock tower. Learners click glowing points on the picture, the camera zooms into that spot and a short activity opens: a question wheel, a memory test, short stories, a market-stall role play, an old man reading a fairy tale to children, postcards with Christmas traditions from around the world, wish lanterns that fly over the square at midnight, a Christmas kitchen where learners pick a dish and ingredients and build the recipe, and more. A2 and B2 levels can be switched. Each finished station returns a gear to repair the stopped clock for a midnight finale. Like an escape room or quest map for an ESL class.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#0d1733;--deep:#081025;--panel:rgba(11,19,42,.9);--line:rgba(255,255,255,.12);--gold:#f4c35a;--red:#e2483d;--snow:#f5f7fb;--muted:#b9c4de;--ok:#7fd8a0;--head:'Fraunces',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--snow);font:16px/1.55 'Nunito',system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--head);margin:0;line-height:1.1}
+
+#stage{position:fixed;inset:0;overflow:hidden}
+#bg{position:absolute;inset:-40px;background:url(square.jpg) center/cover;filter:blur(28px) brightness(.45) saturate(1.2);transform:scale(1.1)}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform 1.15s cubic-bezier(.65,0,.25,1),filter .8s}
+#world img{display:block;width:100%;height:100%;border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at var(--vx,50%) var(--vy,50%),transparent 18%,rgba(5,10,25,.78) 75%);opacity:0;transition:opacity 1s}
+body.zoom #vig{opacity:1}
+body.hidepic #world{filter:blur(22px) brightness(.35)}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:4}body.party #snow{z-index:10}
+
+.spot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:none;padding:0;transition:opacity .4s}
+.spot i{position:absolute;inset:12px;border-radius:50%;background:var(--c,var(--gold));box-shadow:0 0 0 3px #fff,0 0 0 5px rgba(8,12,30,.9),0 0 18px 7px var(--c,var(--gold))}
+.spot::before{content:"";position:absolute;inset:3px;border-radius:50%;border:3px solid var(--c,var(--gold));animation:pulse 2s infinite}
+.spot.done i{background:#0d1733;box-shadow:0 0 0 3px var(--c,var(--gold)),0 0 0 5px rgba(8,12,30,.9)}
+.spot.done i::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:var(--c,var(--gold));font-weight:900;font-size:14px;line-height:1}
+.spot.done::before{animation:none;opacity:0}
+.spot b{position:absolute;top:50%;left:40px;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:800;background:rgba(9,15,34,.88);padding:3px 10px 3px 8px;border-radius:99px;border:1px solid var(--line);border-left:4px solid var(--c,var(--gold))}
+.spot.l b{border-left:1px solid var(--line);border-right:4px solid var(--c,var(--gold));padding:3px 8px 3px 10px}
+.spot.l b{left:auto;right:40px}
+@media(max-width:700px){.spot{transform:scale(.75)}.spot b{display:none}.spot:focus-visible b,.spot:hover b{display:block}}
+.spot:hover b,.spot:focus-visible b{background:var(--c,var(--gold));color:#0b1024}
+body.zoom .spot{opacity:0;pointer-events:none}
+@keyframes pulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.5);opacity:0}}
+
+#bar{position:fixed;left:0;right:0;top:0;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px;background:linear-gradient(rgba(8,16,37,.95),rgba(8,16,37,0));z-index:5;flex-wrap:wrap}
+#bar h1{font-size:clamp(20px,3vw,30px)}
+#gears{display:flex;gap:6px;align-items:center;font-weight:800;font-size:14px}
+.g{width:20px;height:20px;border-radius:50%;border:2px dashed rgba(244,195,90,.45)}
+.g.on{border:0;background:radial-gradient(circle,var(--deep) 25%,var(--gold) 27%);box-shadow:0 0 10px rgba(244,195,90,.7)}
+.ghost{background:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;color:var(--muted);min-height:36px}
+
+#panel{position:fixed;z-index:6;background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+#panel.open{opacity:1;pointer-events:auto}
+@media(min-width:900px){#panel{top:68px;bottom:16px;right:16px;width:min(540px,44vw);border-radius:18px;transform:translateX(40px)}#panel.open{transform:none}}
+@media(max-width:899px){#panel{left:0;right:0;bottom:0;height:64vh;border-radius:18px 18px 0 0;transform:translateY(40px)}#panel.open{transform:none}#panel.peek{transform:translateY(calc(64vh - 128px))}}
+#ph{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+#ph h2{font-size:clamp(22px,2.6vw,30px);flex:1}
+#back{background:rgba(255,255,255,.08);border:0;border-radius:99px;padding:8px 14px;font-weight:800;min-height:44px}
+#pb{overflow:auto;padding:16px 18px 24px;flex:1}
+.lead{color:var(--muted);margin:0 0 14px}
+.btn{background:var(--gold);color:var(--deep);border:0;border-radius:12px;padding:10px 18px;font-weight:800;min-height:44px}
+.btn.alt{background:rgba(255,255,255,.1);color:var(--snow)}
+.btn.red{background:var(--red);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.card{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.big{font-family:var(--head);font-size:clamp(20px,2.4vw,26px);line-height:1.25}
+.small{font-size:13px;color:var(--muted)}
+.collect{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:40px;font-weight:600}
+.tabs button.on{background:var(--gold);color:var(--deep);border-color:var(--gold)}
+
+/* wheel */
+#wheelbox{position:relative;width:min(300px,78vw);margin:6px auto}
+#wheel{width:100%;display:block;transition:transform 4s cubic-bezier(.15,.8,.15,1)}
+#wheelbox::after{content:"";position:absolute;left:50%;top:-6px;margin-left:-12px;border:12px solid transparent;border-top:22px solid var(--gold);filter:drop-shadow(0 2px 3px #000)}
+.timer{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--gold);transition:width 1s linear}
+
+/* picture picker */
+.pic{position:relative;max-width:420px;margin:10px auto;cursor:crosshair;overflow:hidden;border-radius:10px}
+.pic.wide{max-width:100%}
+.pic img{position:absolute;display:block;max-width:none}
+.clue{margin:12px 0 4px;padding:8px 14px;border-left:4px solid #ff4fd8;background:rgba(255,79,216,.08);border-radius:0 10px 10px 0;font-family:var(--head);font-style:italic;font-size:18px;color:#ffd6f4}
+.mk{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:3px solid var(--ok);box-shadow:0 0 12px var(--ok);pointer-events:none}
+.mk.no{border-color:var(--red);box-shadow:0 0 12px var(--red);width:22px;height:22px;margin:-11px 0 0 -11px}
+
+/* options */
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.opts button{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;text-align:left}
+.opts button.ok{background:rgba(127,216,160,.25);border-color:var(--ok)}
+.opts button.bad{background:rgba(226,72,61,.25);border-color:var(--red)}
+
+/* stall */
+.goods{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,112px),1fr))}
+.goods button{background:#fbf3e4;color:#3a1f14;border:0;border-radius:10px;padding:10px 12px;text-align:left;min-height:64px;border-top:8px solid var(--red);background-image:linear-gradient(90deg,transparent 50%,rgba(226,72,61,.08) 50%);background-size:20px 100%}
+.goods b{display:block}
+.wallet{font-weight:800;color:var(--gold)}
+.steps{counter-reset:s;padding:0;margin:0;list-style:none}
+.steps li{counter-increment:s;padding:8px 0 8px 40px;position:relative;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-weight:800;font-size:14px}
+.steps em{color:var(--gold);font-style:normal}
+
+/* windows */
+.wins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;perspective:800px}
+.win{position:relative;aspect-ratio:3/4;border:0;padding:0;background:#ffcf7a;border-radius:8px 8px 4px 4px;box-shadow:inset 0 0 30px rgba(180,90,0,.6);color:#3a1f14}
+.win span{position:absolute;inset:0;display:grid;place-items:center;padding:6px;font-size:13px;font-weight:800;text-align:center;line-height:1.3}
+.win .sh{background:#c9e0f2;border:5px solid #f5e9e9;border-radius:8px 8px 4px 4px;transform-origin:left;transition:transform .7s;backface-visibility:hidden;display:grid;place-items:center;font-family:var(--head);font-size:26px;color:#5b6f85;background-image:linear-gradient(90deg,transparent 47%,#f5e9e9 47%,#f5e9e9 53%,transparent 53%),linear-gradient(transparent 47%,#f5e9e9 47%,#f5e9e9 53%,transparent 53%)}
+.win.open .sh{transform:rotateY(-105deg)}
+
+/* tree */
+.treewrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:start}
+@media(max-width:520px){.treewrap{grid-template-columns:1fr}}
+#tree{width:100%;max-width:220px;display:block;margin:auto}
+.flakes{display:grid;gap:8px}
+.flakes button{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;min-height:44px}
+.flakes button.fixed{border-color:var(--ok);color:var(--ok)}
+input[type=text],textarea{width:100%;font:16px 'Nunito',sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.95);color:#122}
+
+.lvl{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.lvl button{background:none;border:0;padding:6px 12px;min-height:36px;font-weight:800;font-size:13px;color:var(--muted)}
+.lvl button.on{background:var(--gold);color:var(--deep)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.t{animation:shake .4s}
+.dishes{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.dishes button{background:#fbf3e4;color:#3a1f14;border:0;border-radius:12px;padding:14px;text-align:left;min-height:80px;border-left:6px solid var(--red)}
+.dishes b{display:block;font-family:var(--head);font-size:19px}.dishes span{font-size:14px}
+.pantry{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pantry button{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:40px}
+.pantry button.in{background:var(--ok);color:var(--deep);border-color:var(--ok);font-weight:800}
+.pantry button.no{background:rgba(226,72,61,.25);border-color:var(--red);text-decoration:line-through}
+.recipe{background:#fbf3e4;color:#2c1a12;border-radius:6px;padding:12px 16px;margin:10px 0;font-size:15px}
+.recipe ul{margin:6px 0 0;padding-left:20px;columns:2;column-gap:20px}
+@media(max-width:520px){.recipe ul{columns:1}}
+.method{margin:8px 0;padding-left:24px}.method li{color:var(--ok);padding:2px 0}
+
+/* illustrated characters that step into the scene */
+.char{position:fixed;z-index:5;bottom:0;pointer-events:none;display:block;width:auto;
+ height:clamp(180px,46vh,440px);max-width:calc((100vw - min(540px,44vw) - 48px)*.46);object-fit:contain;object-position:bottom;
+ filter:drop-shadow(0 14px 26px rgba(0,0,0,.45));opacity:0;
+ transition:transform .85s cubic-bezier(.16,1,.3,1),opacity .7s ease-out}
+.char.l{left:clamp(8px,2vw,28px);transform:translate(-115%,26px);object-position:left bottom}
+.char.r{right:calc(min(540px,44vw) + 34px);transform:translate(70%,26px);object-position:right bottom}
+.char.in{opacity:1;transform:none}
+.char.out{opacity:0;transition-duration:.55s,.45s;transition-timing-function:cubic-bezier(.5,0,.75,0),ease-in}
+.char.l.out{transform:translate(-60%,18px)}.char.r.out{transform:translate(45%,18px)}
+@media(max-width:899px){.char{bottom:calc(64vh - 6px);height:clamp(90px,calc(36vh - var(--barh,150px) - 6px),230px);max-width:42vw}
+ .char.r{right:10px}.char.l{left:8px}}
+@media(prefers-reduced-motion:reduce){.char,.char.out{transition:opacity .3s linear;transform:none!important}}
+/* around the world */
+.passport{background:#1d2b55;border:2px dashed rgba(244,195,90,.5);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.stamps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.stamp{min-width:64px;padding:6px 8px;border:2px dashed rgba(255,255,255,.25);border-radius:50%/40%;text-align:center;font-size:12px;font-weight:800;color:var(--muted)}
+.stamp.on{border:2px solid #06d6a0;color:#06d6a0;transform:rotate(-6deg);background:rgba(6,214,160,.08)}
+.cards{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))}
+.pcard{background:#fbf3e4;color:#2c1a12;border:0;border-radius:8px;padding:10px;text-align:left;min-height:64px;border-top:6px solid #06d6a0;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.pcard span{display:block;font-size:12px;color:#7a5f4a}.pcard b{font-family:var(--head)}
+.pcard.done{opacity:.75;border-top-color:#9aa}
+.postc{background:#fbf3e4;color:#2c1a12;border:0}.postc .small{color:#7a5f4a}
+.postc .opts button{background:#fff;color:#2c1a12;border:1px solid #d9c8b0}
+.postc .opts button.ok{background:#c9f2e2;border-color:#06d6a0}.postc .opts button.bad{background:#ffd5d0;border-color:var(--red)}
+/* wish lanterns */
+.chip{background:rgba(255,183,3,.12);border:1px solid rgba(255,183,3,.5);color:#ffd27a;border-radius:99px;padding:6px 12px;font-size:14px;min-height:36px}
+.wlist{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.wlist li{display:flex;align-items:center;gap:8px;background:rgba(255,183,3,.08);border-radius:10px;padding:6px 6px 6px 12px}
+.wlist li span{flex:1}.wlist .ghost{min-height:30px;padding:2px 10px}
+.lantern{position:fixed;bottom:-120px;z-index:5;width:56px;pointer-events:none;text-align:center;animation:fly 9s ease-in forwards;filter:drop-shadow(0 0 14px rgba(255,170,60,.9))}
+.lantern svg{width:56px;display:block;margin:auto}
+.lantern span{display:block;width:170px;margin-left:-57px;margin-top:4px;font-size:13px;font-weight:700;color:#ffe6a8;text-shadow:0 1px 4px #000;line-height:1.25}
+body.party .lantern{z-index:11}
+@keyframes fly{0%{transform:translate(0,0) scale(1);opacity:0}8%{opacity:1}50%{transform:translate(var(--sway),-55vh) scale(.85)}85%{opacity:1}100%{transform:translate(calc(var(--sway)*-.5),-115vh) scale(.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){.lantern{animation:none;bottom:30vh;opacity:1;transition:opacity 1s}}
+/* market stall conversation */
+.stp{display:flex;gap:4px;margin-bottom:6px}.stp span{flex:1;font-size:12px;font-weight:700;text-align:center;color:var(--muted);border-top:4px solid rgba(255,255,255,.15);padding-top:4px}
+.stp .on{color:var(--gold);border-color:var(--gold)}.stp .ok{border-color:var(--ok)}
+.scene{font-family:var(--head);font-style:italic;margin:8px 0;color:#ffe6a8}
+.card.sel{border-left:4px solid var(--red)}.card.you{border-left:4px solid var(--gold)}
+.phr{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.phr span{background:rgba(244,195,90,.14);border-radius:8px;padding:5px 10px;font-size:15px}
+details summary{cursor:pointer;color:var(--gold);padding:4px 0}
+.goods button svg{width:44px;height:44px;display:block;margin-bottom:4px}.goods button span{font-size:13px;color:#7a5f4a}
+.g3d{height:clamp(220px,34vh,320px);margin-top:8px;border-radius:12px;background:radial-gradient(circle at 50% 42%,#2f5574,#13283d 72%);display:grid;place-items:center;overflow:hidden;position:relative}
+.g3d::after{content:"";position:absolute;left:28%;right:28%;bottom:7%;height:9%;border-radius:50%;background:rgba(0,0,0,.28);filter:blur(7px);pointer-events:none}
+.g3d canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;z-index:1;border-radius:12px}.g3d canvas.grab{cursor:grabbing}.g3d canvas:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.g3d svg{width:120px;height:120px}
+.lst{background:#fbf3e4;color:#2c1a12}.lst ul{margin:6px 0 0;padding-left:20px}.lst li{margin:4px 0}.lst li.ok{color:#7a6a5a}.lst li span{color:#1f7a4f;font-weight:800}
+.row .btn.sel{outline:3px solid var(--gold)}
+.res{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}.res li{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px}.res svg{width:36px;height:36px;flex:none}.res .y{color:var(--ok)}
+.goods button:disabled{opacity:.35;cursor:default}.goods button.sel{outline:3px solid var(--gold)}
+.btn.live{animation:live 1s infinite alternate}@keyframes live{to{box-shadow:0 0 0 6px rgba(226,72,61,.35)}}
+@media(prefers-reduced-motion:reduce){.btn.live{animation:none}}
+/* lie */
+.lies{display:grid;gap:8px;margin:10px 0}
+.li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:8px 10px;flex-wrap:wrap}
+.li.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(244,195,90,.35)}
+.li.f .tx{text-decoration:line-through;color:#ffb3ab}
+.pl.xs{width:30px;height:30px;border-radius:50%;border:0;background:var(--gold);color:var(--deep);font-size:12px;vertical-align:middle;margin-right:4px}
+.li .pl,.pl.sm{width:40px;height:40px;border-radius:50%;border:0;background:var(--gold);color:var(--deep);font-size:15px;flex:none}
+.li .lt{flex:1;min-width:150px}.li .hd{color:var(--muted)}
+.li .tl{display:flex;gap:6px}
+.li .tl button{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-height:40px}
+.li .tl button.ok{background:rgba(127,216,160,.25);border-color:var(--ok)}
+.li .tl button.bad{background:rgba(226,72,61,.25);border-color:var(--red)}
+
+.lie span{cursor:pointer;border-radius:4px;padding:1px 2px;transition:background .2s}
+.lie span:hover{background:rgba(244,195,90,.2)}
+.lie span.f{background:rgba(226,72,61,.3);text-decoration:line-through}
+.lie span.t{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.lie{font-size:18px;line-height:1.8}
+
+/* postcard */
+.post{background:#fbf3e4;color:#2c1a12;border-radius:6px;padding:16px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.post textarea{min-height:170px;background:transparent;border:0;border-right:2px dashed #c9b59a;border-radius:0;color:#2c1a12;font-family:'Fraunces',serif;font-size:17px}
+.post .stamp{width:64px;height:76px;margin-left:auto;background:url(square.jpg) center 15%/cover;border:4px dotted #fbf3e4;outline:2px solid #c9b59a}
+.post label{display:block;font-size:13px;color:#7a5f4a;margin-top:10px}
+.post input{background:transparent;border:0;border-bottom:1px solid #c9b59a;border-radius:0;padding:4px 0}
+@media(max-width:520px){.post{grid-template-columns:1fr}.post textarea{border-right:0;border-bottom:2px dashed #c9b59a}}
+
+/* finale */
+#start{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding:16px;background:radial-gradient(circle,rgba(8,16,37,.82),rgba(8,16,37,.96))}
+#start.on{display:grid}
+.sbox{max-width:620px;text-align:center}
+.sbox h2{font-size:clamp(36px,6vw,64px);color:var(--gold);text-shadow:0 0 30px rgba(244,195,90,.5);margin-bottom:18px}
+#slines p{font-size:clamp(17px,1.8vw,20px);margin:0 0 14px;opacity:.75;transition:opacity .4s,transform .4s}
+#start.play #slines p{opacity:.3}#start.play #slines p.on{opacity:1}
+#slines p.on{opacity:1}#slines small{display:block;color:var(--gold);font-weight:800;font-size:13px}
+#snd.off{opacity:.6}
+@media(max-width:899px){body.zoom #bar h1,body.zoom #sopen{display:none}body.zoom #bar{gap:6px}}
+#fin{position:fixed;inset:0;z-index:9;display:none;place-items:center;text-align:center;background:radial-gradient(circle,rgba(13,23,51,.4),rgba(8,16,37,.92))}
+#fin.on{display:grid}
+#fin h2{font-size:clamp(44px,9vw,96px);color:var(--gold);text-shadow:0 0 40px rgba(244,195,90,.6)}
+#fin p{font-size:20px;color:var(--snow);margin:12px 0 24px}
+#count{font-family:var(--head);font-size:clamp(60px,14vw,140px);color:var(--snow)}
+@media(prefers-reduced-motion:reduce){#world,#panel,#wheel,.win .sh{transition:none}.spot::before{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="world"><img src="square.jpg" alt="A snowy old town square at night with a lit carousel, Christmas trees, a clock tower and people in winter coats"></div>
+  <div id="vig"></div>
+</div>
+<canvas id="snow"></canvas>
+<header id="bar">
+  <div class="row" style="margin:0;gap:12px"><h1>The clock stopped at 11:59</h1><button class="ghost" id="sopen">▶ Intro</button><button class="ghost" id="snd" title="Background sounds: on, quiet, off. Voices always play."></button></div>
+  <div class="row" style="margin:0"><div class="lvl" role="group" aria-label="Level"><button data-l="a2">A2</button><button data-l="b2">B2</button></div><div id="gears" aria-label="Gears collected"></div></div>
+</header>
+<section id="panel" aria-live="polite">
+  <div id="ph"><button id="back">← Square</button><h2 id="pt"></h2></div>
+  <div id="pb"></div>
+</section>
+<div id="start"><div class="sbox"><h2>The clock stopped at 11:59</h2><div id="slines"></div><div class="row" style="justify-content:center"><button class="btn" id="sgo">Start</button><button class="btn alt" id="sskip">To the square</button></div></div></div>
+<div id="fin"><div><div id="count">12</div><h2>Happy New Year!</h2><p>The clock is ticking again. Thank you for saving midnight!</p><button class="btn" id="finx">Back to the square</button></div></div>
+
+<script>
+{
+const IW=1672,IH=941;
+const $=s=>document.querySelector(s);
+const world=$('#world'),panel=$('#panel'),pb=$('#pb');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+
+const S=[
+ {id:'carousel',name:'Carousel Spin',x:835,y:640,z:1.9,intro:'Spin the carousel. Your horse brings a question. Talk until the time runs out!'},
+ {id:'stall',name:'Market Stall',x:1555,y:640,z:2.2,intro:'A conversation at the Christmas market: the seller speaks, you answer.'},
+ {id:'windows',name:'Behind the Window',x:490,y:420,z:2.2,intro:'Open a window. What is going on in there?'},
+ {id:'kitchen',name:'Christmas Kitchen',x:85,y:680,z:2.3,intro:'The market needs a New Year dish. Choose one, pick your ingredients and make the recipe!'},
+ {id:'stories',name:'Stories',x:790,y:800,z:2.2,intro:'Listen to a short story or read it. Find the person in the picture, then answer.'},
+ {id:'overheard',name:'Overheard',x:1000,y:845,z:2.2,intro:'It\'s New Year\'s Eve and everyone is making wishes. Listen, find the person and collect their wish!'},
+ {id:'eyewitness',name:'Eyewitness',x:836,y:470,z:'fit',intro:'Look at the square carefully. Then the picture disappears…'},
+ {id:'lie',name:'Spot the Lie',x:1300,y:110,z:2,intro:'Three sentences are not true. Can you hear them?'},
+ {id:'postcard',name:'Postcard',x:430,y:830,z:2.3,intro:'Be someone from the picture. Write a postcard. Don\'t say who you are!'},
+ {id:'storytime',name:'Story Time',x:1452,y:868,z:2.9,vig:[70,80],intro:''},
+ {id:'world',name:'Around the World',x:215,y:285,z:2.3,intro:'Postcards from friends all over the world! Read each one and guess the country. Collect all the stamps!',bonus:1},
+ {id:'lanterns',name:'Wish Lanterns',x:520,y:95,z:1.8,intro:'Write a wish for the new year and light a lantern. At midnight, all the lanterns will fly together!',bonus:1},
+ {id:'clock',name:'Clock Tower',x:838,y:150,z:2.4,intro:''}
+];
+// hotspot position for the eyewitness lamp (the station zooms out to the whole square)
+const SPOT={eyewitness:[150,110],storytime:[1527,803]};
+const SPOT_COLOR={world:'#06d6a0',lanterns:'#ffb703',carousel:'#ff3b6b',stall:'#1fe5c8',windows:'#a77bff',kitchen:'#ff9a3c',stories:'#3fa9ff',overheard:'#ff4fd8',eyewitness:'#2ee0ff',lie:'#ff6a3d',postcard:'#7b8cff',storytime:'#ff9ad5',clock:'#f4c35a'};
+const GEAR=S.filter(s=>s.id!=='clock'&&!s.bonus);
+let LV='a2';try{LV=localStorage.getItem('clock-lesson-lv')||'a2'}catch(e){}
+const drawLv=()=>document.querySelectorAll('.lvl button').forEach(b=>b.classList.toggle('on',b.dataset.l===LV));
+document.querySelector('.lvl').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.l===LV)return;LV=b.dataset.l;try{localStorage.setItem('clock-lesson-lv',LV)}catch(e){}drawLv();if(cur)route()};
+drawLv();
+
+let done={};
+try{done=JSON.parse(localStorage.getItem('clock-lesson-v1'))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('clock-lesson-v1',JSON.stringify(done))}catch(e){}};
+
+// hotspots
+S.forEach(s=>{
+  const [x,y]=SPOT[s.id]||[s.x,s.y];
+  const b=document.createElement('button');
+  b.className='spot'+(x>IW*.6?' l':'');b.id='sp-'+s.id;b.style.setProperty('--c',SPOT_COLOR[s.id]||'#f4c35a');
+  b.style.left=x/IW*100+'%';b.style.top=y/IH*100+'%';
+  b.innerHTML='<i></i><b>'+esc(s.name)+'</b>';
+  b.onclick=()=>{location.hash=s.id};
+  world.appendChild(b);
+});
+
+function drawGears(){
+  $('#gears').innerHTML='<span>Gears</span>'+GEAR.map(s=>'<span class="g'+(done[s.id]?' on':'')+'" title="'+esc(s.name)+'"></span>').join('')+'<button class="ghost" id="reset">Reset</button>';
+  $('#reset').onclick=()=>{done={};save();drawGears()};
+  S.forEach(s=>$('#sp-'+s.id).classList.toggle('done',!!done[s.id]));
+}
+
+// camera
+let cur=null,base=1;
+function layout(){
+  const W=innerWidth,H=innerHeight,top=56,wide=W>=900;
+  base=Math.min(W/IW,(H-top-8)/IH);
+  world.style.width=IW*base+'px';world.style.height=IH*base+'px';
+  let tx,ty,s=1;
+  if(!cur){tx=(W-IW*base)/2;ty=top+(H-top-IH*base)/2}
+  else{
+    const pw=wide?Math.min(540,W*.44)+32:0,ph=wide?0:H*.64;
+    const aw=W-pw,ah=H-ph,cx=aw/2,cy=wide?H/2:Math.max(top+ (ah-top)/2,ah/2);
+    s=cur.z==='fit'?Math.min(aw/(IW*base),(ah-top)/(IH*base))*.96:cur.z*(wide?1:1.15);
+    if(cur.z==='fit'&&!wide&&panel.classList.contains('peek'))s=Math.min(W/(IW*base),(H-128-top)/(IH*base))*.96;
+    const fy=cur.z==='fit'&&!wide&&panel.classList.contains('peek')?top+(H-128-top)/2:cy;
+    tx=cx-cur.x*base*s;ty=(cur.z==='fit'?fy:cy)-cur.y*base*s;
+    if(cur.z!=='fit'){const Ws=IW*base*s,Hs=IH*base*s;tx=Math.min(0,Math.max(aw-Ws,tx));ty=Math.min(0,Math.max(ah-Hs,ty))}
+    document.body.style.setProperty('--vx',(cur.vig&&wide?cur.vig[0]*aw/W:cx/W*100)+'%');document.body.style.setProperty('--vy',(cur.vig&&wide?cur.vig[1]:cy/H*100)+'%');
+  }
+  world.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
+}
+addEventListener('resize',layout);
+const barH=()=>document.documentElement.style.setProperty('--barh',$('#bar').offsetHeight+'px');barH();const barWatch=new ResizeObserver(barH);barWatch.observe($('#bar'));
+
+let timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const every=(f,ms)=>timers.push(setInterval(f,ms));
+function clearT(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]}
+
+let AU=null;
+// ---- characters: one reusable component + one central map (activity → character) ----
+const CHAR_ART={
+  keeper:{src:'characters/clock-keeper.webp',side:'l',alt:'The clock keeper'},
+  seller:{src:'characters/market-seller.webp',side:'l',alt:'The market seller'},
+  showman:{src:'characters/carousel-showman.webp',side:'l',alt:'The carousel showman'},
+  storyteller:{src:'characters/storyteller.webp',side:'l',alt:'The storyteller'},
+  lily:{src:'characters/lily.webp',side:'l',alt:'Lily'},
+  gray:{src:'characters/mr-gray.webp',side:'l',alt:'Mr Gray'},
+  rossi:{src:'characters/mr-rossi.webp',side:'l',alt:'Mr Rossi'}};
+// station → character; stations with several people pick inside (Stories tabs, Overheard voices)
+const STATION_CHAR={clock:'keeper',stall:'seller',carousel:'showman',storytime:'storyteller'};
+const STORY_CHAR=['lily','gray','keeper','rossi'];         // Stories tabs in order
+const OVERHEARD_CHAR={11:'gray'};                          // Overheard 12 (old gentleman), 0-based; the girl with her dad is not Lily
+Object.values(CHAR_ART).forEach(c=>{const i=new Image();i.src=c.src});   // preload
+const Char=(()=>{
+  let curKey=null,el=null,t=null;
+  const leave=node=>{if(!node)return;node.classList.remove('in');node.classList.add('out');setTimeout(()=>node.remove(),650)};
+  return {show(key,delay=0){
+    key=key||null;if(key===curKey)return;   // same character: keep it, no restart
+    clearTimeout(t);curKey=key;leave(el);el=null;
+    if(!key)return;const a=CHAR_ART[key];
+    const img=document.createElement('img');img.className='char '+a.side;img.src=a.src;img.alt=a.alt;img.setAttribute('aria-hidden','true');
+    el=img;document.body.appendChild(img);
+    t=setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(el===img)img.classList.add('in')})),delay);
+  }};
+})();
+let ROUTING=false,CH_WANT=null;
+const setChar=k=>{if(ROUTING)CH_WANT=k;else Char.show(k)};
+// ---- background sounds: one map of what is heard where; voices always come first ----
+const Amb=window.Amb=(()=>{
+  const V={on:1,quiet:.4,off:0},LABEL={on:'♪ Sound: on',quiet:'♪ Sound: quiet',off:'♪ Sound: off'};
+  // place → loops with their volume; `once` = a sound on arrival; `rnd` = now and then
+  const SCENE={
+    square:{loops:{bg_square:.6,bg_wind:.3},rnd:1},
+    carousel:{loops:{loc_carousel:.55,bg_square:.18}},
+    stall:{loops:{bg_square:.55}},
+    kitchen:{loops:{loc_kitchen:.7,bg_square:.3,bg_wind:.12}},
+    windows:{loops:{loc_fire:.7,bg_wind:.2}},
+    postcard:{loops:{loc_fire:.3,bg_square:.1},once:'sfx_door'},
+    storytime:{loops:{loc_fire:.5,bg_wind:.15}},
+    lanterns:{loops:{loc_chimes:.55,bg_wind:.45}},
+    world:{loops:{bg_wind:.4,loc_chimes:.2},once:'loc_train'},
+    clock:{loops:{loc_clock:.6,bg_wind:.25}},
+    party:{loops:{bg_square:.35}}};
+  const QUIET={loops:{bg_square:.07}};                       // listening and memory stations
+  const RND=[['rnd_snow1',.5],['rnd_snow2',.5],['rnd_sleigh',.4],['rnd_kids1',.28],['rnd_kids2',.28],['rnd_dog1',.2],['rnd_dog2',.2],['rnd_horse',.45],['rnd_carriage',.4],['fin_bell',.1]];
+  let ctx=null,master,duck,mode='on',scene='square',shots=[],boost=0,nextRnd=0,lastRnd='';
+  const buf={},live={};
+  try{const m=localStorage.getItem('clock-sound');if(m in V)mode=m}catch(e){}
+  const load=n=>buf[n]=buf[n]||fetch('sounds/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>null);
+  const to=(param,v,t)=>param.setTargetAtTime(v,ctx.currentTime,t);
+  const loop=async(n,vol)=>{
+    let l=live[n];
+    if(!l){if(!vol)return;l=live[n]={g:ctx.createGain(),want:vol};l.g.gain.value=0;l.g.connect(duck);
+      const b=await load(n);if(!b){delete live[n];return}
+      l.s=ctx.createBufferSource();l.s.buffer=b;l.s.loop=true;l.s.connect(l.g);l.s.start(0,Math.random()*b.duration)}
+    else l.want=vol;
+    to(l.g.gain,l.want,.7)};
+  const mix=()=>{if(!ctx)return;const L=(SCENE[scene]||QUIET).loops;new Set([...Object.keys(live),...Object.keys(L)]).forEach(n=>loop(n,L[n]||0))};
+  const shot=async(n,vol=.6,effect)=>{if(!ctx||(!effect&&mode==='off'))return;const b=await load(n);if(!b)return;
+    const g=ctx.createGain(),src=ctx.createBufferSource();g.gain.value=vol;src.buffer=b;src.connect(g).connect(effect?fx:duck);src.start();
+    const it={src,g,n};shots.push(it);src.onended=()=>shots=shots.filter(x=>x!==it)};
+  let fx;
+  const start=()=>{if(ctx){if(ctx.state==='suspended'&&!document.hidden)ctx.resume();return}
+    try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+    const lim=ctx.createDynamicsCompressor();lim.threshold.value=-8;lim.connect(ctx.destination);
+    master=ctx.createGain();master.gain.value=V[mode];master.connect(lim);fx=ctx.createGain();fx.connect(lim);
+    duck=ctx.createGain();duck.connect(master);mix();nextRnd=Date.now()+6000;load('fin_bell')};
+  ['pointerdown','keydown'].forEach(e=>addEventListener(e,start,true));
+  document.addEventListener('visibilitychange',()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume()});
+  const talking=()=>!!REC||!!(AU&&!AU.paused&&!AU.ended&&!AU.error&&AU.readyState>1);
+  setInterval(()=>{if(!ctx)return;const t=talking();
+    to(duck.gain,t?.12:1,t?.08:.6);
+    if(live.loc_carousel&&scene==='carousel')to(live.loc_carousel.g.gain,Date.now()<boost?1:SCENE.carousel.loops.loc_carousel,.4);
+    if(SCENE[scene]&&SCENE[scene].rnd&&!t&&Date.now()>nextRnd){let r;do r=RND[Math.floor(Math.random()*RND.length)];while(r[0]===lastRnd);
+      lastRnd=r[0];nextRnd=Date.now()+10000+Math.random()*14000;shot(r[0],r[1])}},120);
+  const btn=()=>{const b=$('#snd');b.textContent=LABEL[mode];b.classList.toggle('off',mode==='off')};
+  $('#snd').onclick=()=>{mode={on:'quiet',quiet:'off',off:'on'}[mode];try{localStorage.setItem('clock-sound',mode)}catch(e){}btn();if(ctx)to(master.gain,V[mode],.15)};btn();
+  return {go(id){id=id||'square';if(id===scene)return;scene=id;shots.forEach(x=>to(x.g.gain,0,.3));mix();const o=SCENE[id]&&SCENE[id].once;if(o)setTimeout(()=>{if(scene===id)shot(o,.45)},900)},
+    shot,spin(ms){boost=Date.now()+ms},stop(n){shots.filter(x=>x.n===n).forEach(x=>to(x.g.gain,0,.5))},
+    has:()=>!!ctx,state:()=>({mode,scene,duck:duck&&duck.gain.value,master:master&&master.gain.value,live:Object.fromEntries(Object.entries(live).map(([k,l])=>[k,+l.g.gain.value.toFixed(2)])),shots:shots.map(x=>x.n)})};
+})();
+function route(){
+  if(AU){AU.pause();AU=null}Mic.stop();
+  const id=location.hash.slice(1),s=S.find(v=>v.id===id);Amb.go(s&&s.id);
+  clearT();document.body.classList.remove('hidepic');panel.classList.remove('peek');
+  if(!s){cur=null;Char.show(null);document.body.classList.remove('zoom');panel.classList.remove('open');layout();return}
+  cur=s;document.body.classList.add('zoom');panel.classList.remove('open');layout();
+  $('#pt').textContent=s.name;
+  pb.innerHTML=(s.intro?'<p class="lead">'+esc(s.intro)+'</p>':'')+'<div id="act"></div>'+(s.id==='clock'?'':s.bonus?'<div class="collect"><span class="small">✦ Bonus station: no gear here, just Christmas spirit.</span></div>':'<div class="collect"><button class="btn" id="getg">'+(done[s.id]?'Gear collected ✓':'Station complete — take the gear')+'</button><span class="small">Teacher clicks when the station is done.</span></div>');
+  const was=cur&&document.querySelector('.char.in');ROUTING=true;CH_WANT=STATION_CHAR[s.id]||null;
+  try{R[s.id]($('#act'))}finally{ROUTING=false}
+  Char.show(CH_WANT,was?0:650);
+  const g=$('#getg');if(g)g.onclick=()=>{done[s.id]=1;save();drawGears();g.textContent='Gear collected ✓';later(()=>{location.hash=''},700)};
+  pb.scrollTop=0;
+  later(()=>panel.classList.add('open'),750);
+}
+$('#back').onclick=()=>{location.hash=''};
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)location.hash=''});
+
+// clickable picture used by Stories and Overheard
+// clickable picture; box=[x0,y0,x1,y1] shows only that part of the square, enlarged
+const CROWD=[600,720,1080,941],LEFT=[40,640,300,941],RIGHT=[1340,600,1650,941];
+function picker(el,target,r,onOk,box,hint){
+  const [x0,y0,x1,y1]=box||[0,0,IW,IH],bw=x1-x0,bh=y1-y0;
+  el.innerHTML=`<div class="pic${box?' wide':''}" style="aspect-ratio:${bw}/${bh}"><img src="square.jpg" alt="The square. Click on the person." style="width:${IW/bw*100}%;left:${-x0/bw*100}%;top:${-y0/bh*100}%"></div><p class="small" style="text-align:center" id="pmsg">Click on the person in the picture.</p>`;
+  const pic=el.querySelector('.pic'),msg=el.querySelector('#pmsg');
+  pic.onclick=e=>{
+    const b=pic.getBoundingClientRect(),x=x0+(e.clientX-b.left)/b.width*bw,y=y0+(e.clientY-b.top)/b.height*bh;
+    pic.querySelectorAll('.mk').forEach(m=>m.remove());
+    const ok=box?Math.abs(x-target[0])<r+4&&y>target[1]-48&&y<target[1]+46:Math.hypot(x-target[0],y-target[1])<r,m=document.createElement('span');
+    m.className='mk'+(ok?'':' no');
+    const [px,py]=ok?target:[x,y];
+    m.style.left=(px-x0)/bw*100+'%';m.style.top=(py-y0)/bh*100+'%';pic.appendChild(m);
+    msg.textContent=ok?'Yes! That\'s the one.':hint||'Not this one. Try again!';
+    if(ok)onOk();
+  };
+}
+
+/* ---------- stations ---------- */
+const R={};
+
+R.carousel=el=>{
+  const B2=LV==='b2';
+  const H=[['Snowball','Do you like winter? Why or why not?','Would you rather spend New Year in a snowy village or on a tropical beach? Convince us.'],
+   ['Pepper','What is the best present you got?','What\'s the most memorable present you\'ve ever received, and what made it special?'],
+   ['Duchess','What do you usually do on New Year\'s Eve?','Describe a typical New Year\'s Eve in your family. What would you change if you could?'],
+   ['Captain','What food do you eat at New Year?','If a foreigner came to your New Year dinner, which dish would surprise them most, and why?'],
+   ['Star','What do you want to do next year?','What\'s one habit you\'d like to break next year, and one you\'d like to start?'],
+   ['Ginger','What winter clothes do you like best?','Do you think New Year\'s resolutions actually work? Why do most people give up on them?'],
+   ['Comet','Do you like carousels? What is your favourite ride?','Tell us about a time when you felt like a child again.'],
+   ['Holly','Who do you want to call at midnight?','If you could spend New Year\'s Eve with any person, living or not, who would it be?']];
+  const cols=['#e2483d','#fbf3e4','#2f5fa7','#f4c35a'],n=H.length,a=360/n;
+  const seg=H.map((h,i)=>{
+    const a0=(i*a-90)*Math.PI/180,a1=((i+1)*a-90)*Math.PI/180,m=((i+.5)*a-90)*Math.PI/180,tx=100+62*Math.cos(m),ty=100+62*Math.sin(m);
+    return `<path d="M100 100L${100+95*Math.cos(a0)} ${100+95*Math.sin(a0)}A95 95 0 0 1 ${100+95*Math.cos(a1)} ${100+95*Math.sin(a1)}Z" fill="${cols[i%4]}"/>`+
+    `<text x="${tx}" y="${ty}" transform="rotate(${(i+.5)*a} ${tx} ${ty})" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="800" fill="${i%2?'#3a1f14':'#fff'}">${h[0]}</text>`}).join('');
+  // recordings: audio/carousel_intro_a2.mp3, audio/carousel_01_a2.mp3 … (a missing file is simply skipped)
+  const say=(name,then)=>{if(AU)AU.pause();AU=new Audio(`audio/carousel_${name}_${LV}.mp3`);AU.onended=()=>then&&then();AU.onerror=AU.onended;AU.play().catch(()=>AU.onerror())};
+  el.innerHTML=`<div class="row" style="margin:0 0 8px"><button class="pl sm" id="rint" aria-label="Play the host again">▶</button><p class="small" style="margin:0;flex:1">${B2?'Ladies and gentlemen, hold on to your hats! Let\'s see which horse has a question for you.':'Round and round we go! Which horse is yours?'}</p></div>
+  <div id="wheelbox"><svg id="wheel" viewBox="0 0 200 200"><circle cx="100" cy="100" r="99" fill="#f4c35a"/>${seg}<circle cx="100" cy="100" r="16" fill="#0d1733" stroke="#f4c35a" stroke-width="3"/></svg></div>
+  <div class="row" style="justify-content:center"><button class="btn" id="spin">Spin!</button></div><div id="q"></div>`;
+  let rot=0;const T=B2?90:60;
+  later(()=>say('intro'),900);
+  $('#rint').onclick=()=>say('intro');
+  $('#spin').onclick=()=>{Amb.spin(4200);
+    clearT();const i=Math.floor(Math.random()*n);
+    rot+=360*5+((360-(i+.5)*a)-(rot%360)+360)%360;
+    $('#wheel').style.transform=`rotate(${rot}deg)`;$('#q').innerHTML='';
+    later(()=>{
+      const nm=String(i+1).padStart(2,'0');
+      $('#q').innerHTML=`<div class="card"><div class="row" style="margin:0 0 4px"><button class="pl sm" id="rq" aria-label="Play the question again">▶</button><span class="small">${H[i][0]} asks:</span></div><div class="big">${esc(B2?H[i][2]:H[i][1])}</div><div class="row"><div class="timer" style="flex:1"><i id="ti"></i></div><b id="tn">${T}</b></div></div>`;
+      let started=false;
+      const go=()=>{if(started)return;started=true;let t=T;every(()=>{t--;if(t<0)return;$('#tn').textContent=t||'Time!';$('#ti').style.width=t/T*100+'%'},1000)};
+      say(nm,go);
+      $('#rq').onclick=()=>say(nm);
+    },matchMedia('(prefers-reduced-motion:reduce)').matches?0:4000);
+  };
+};
+
+R.eyewitness=el=>{
+  const B2=LV==='b2',T=B2?30:40;
+  const Q=B2?[['How many levels does the carousel have?',['two','one','three']],['What is the child at the front riding on?',['a sled','a horse','a bicycle']],['What are the roofs of the market stalls like?',['red and white stripes','green','blue']],['What can you see on the bushes in the bottom corners?',['red and white flowers','lights','blue ribbons']],['How many clock faces can you see on the tower?',['two','one','four']],['Where are most people looking?',['at the carousel','at the shops','at the sky']],['What are the trees on both sides decorated with?',['tiny lights','ribbons','nothing']]]
+   :[['What is on the carousel?',['horses','cars','swans']],['What colour is the tall house on the left?',['pink','yellow','blue']],['What colour is the girl\'s coat near the carousel?',['red','green','blue']],['What colour is the stall\'s roof?',['red and white','green','blue']],['What is on the tower?',['a clock','a flag','a star']],['What is falling from the sky?',['snow','rain','leaves']],['What are the people wearing?',['coats and hats','T-shirts','swimsuits']]];
+  el.innerHTML=`<div class="row"><button class="btn" id="go">Start: ${T} seconds</button><b id="ew" class="big"></b></div><div id="qs"></div>`;
+  $('#go').onclick=()=>{
+    $('#go').remove();panel.classList.add('peek');layout();
+    let t=T;$('#ew').textContent='Look! '+t;
+    every(()=>{t--;$('#ew').textContent=t>0?'Look! '+t:'';if(!t){clearT();panel.classList.remove('peek');layout();document.body.classList.add('hidepic');ask()}},1000);
+  };
+  function ask(){
+    let score=0;
+    $('#qs').innerHTML='<p class="lead">The picture is gone! What do you remember?</p>'+Q.map((q,k)=>`<div class="card"><b>${k+1}. ${esc(q[0])}</b><div class="opts" style="margin-top:8px">${shuffle(q[1].map((t,j)=>[t,!j])).map(([t,ok])=>`<button data-ok="${ok?1:0}">${esc(t)}</button>`).join('')}</div></div>`).join('')+'<div class="row"><b id="sc"></b><button class="btn alt" id="show">Show the picture again</button></div>';
+    $('#qs').querySelectorAll('.opts').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b||g.dataset.a)return;g.dataset.a=1;b.classList.add(b.dataset.ok==1?'ok':'bad');g.querySelector('[data-ok="1"]').classList.add('ok');if(b.dataset.ok==1)score++;$('#sc').textContent='Score: '+score+' / '+Q.length});
+    $('#show').onclick=()=>document.body.classList.toggle('hidepic');
+  }
+};
+
+let STORY_TAB=0;   // remembered, so a level switch keeps the same story (and character)
+R.stories=el=>{
+  const B2=LV==='b2';
+  const T=[
+   {t:'The girl in red',p:[726,806],r:12,box:CROWD,hint:'Not this one. Remember: Lily is lost, so nobody is with her. Look near the carousel.',
+    a2:{s:'Lily is seven. Tonight she has a new red coat. Her mum says, "Now I can see you everywhere!" The square is very busy. Lily sees the carousel. There is a white horse with a golden mane. She runs to it. Then she turns around. Where is Mum? Lily is a little scared. Then she remembers: "If you get lost, stay near the carousel." So she waits.',
+     q:[['Why does Lily\'s mum like the red coat?','She can see Lily everywhere.'],['True or false: Lily runs to the clock tower.','False. She runs to the carousel.']],end:['Mum finds Lily.','Lily rides the white horse alone.','The carousel owner helps her.']},
+    b2:{s:'Lily had been counting the days until this evening, and her new red coat was, as her mother put it, "impossible to lose in a crowd". That theory was tested within ten minutes. The moment Lily caught sight of a white horse with a golden mane, she let go of her mother\'s hand and was swallowed up by the crowd. By the time she turned around, the familiar figure had vanished. Lily\'s heart was pounding, but she refused to cry. Her mother had drilled one rule into her: if you ever get lost, stay exactly where you are, next to the brightest thing you can see. And nothing on the square was brighter than the carousel.',
+     q:[['Why was the red coat supposed to help? What went wrong?','It should make Lily easy to see, but she ran off within ten minutes.'],['What does "was swallowed up by the crowd" mean?','She disappeared among the people.']]}},
+   {t:'The gentleman with the stick',p:[1415,817],r:18,box:RIGHT,hint:'Not this one. Look for his red scarf and his stick.',
+    a2:{s:'Mr Gray is eighty years old. Every year on December 31st he puts on his black coat and his red scarf. He walks to the square with his stick. Fifty years ago, he met his wife here. She was buying gingerbread. He said, "Is the gingerbread good?" She laughed and said, "Try it!" Tonight Mr Gray buys two pieces of gingerbread. He eats one. He leaves the other one on a bench.',
+     q:[['How old is Mr Gray?','Eighty.'],['Where did he meet his wife?','At the gingerbread stall on the square.']],end:['A child takes the gingerbread.','A woman sits next to him.','It starts to snow on the bench.']},
+    b2:{s:'For fifty years, Mr Gray has never missed New Year\'s Eve on the square. His knees complain more every winter, but he still puts on his best black coat and the red scarf his wife knitted for him, and makes his way slowly across the snow. It was here, at a gingerbread stall, that he first saw her. He was far too shy to say hello, so he pretended to be interested in the biscuits: "Excuse me, are these any good?" She laughed and said, "Why don\'t you try one and find out?" Tonight, as always, he buys two pieces. One he eats himself. The other he leaves on the bench by the tree, where they used to sit together.',
+     q:[['Why did he ask about the gingerbread?','He was too shy to say hello directly.'],['What can we guess about his wife now? Why?','She has probably died: he leaves her piece on the bench where they used to sit.']]}},
+   {t:'The clock keeper',p:[838,140],r:50,
+    a2:{s:'Nobody can see Mrs Bell, but she is in the clock tower. She works there every day. Every morning she climbs 214 steps. She checks the clock and cleans the old wheels. Tonight is very important. At midnight the bells must ring twelve times. But at half past eleven, Mrs Bell hears a sound: click… click… stop! The clock is not working. She has only thirty minutes!',
+     q:[['How many steps does Mrs Bell climb every morning?','214.'],['What time does the clock stop?','At half past eleven.']],end:['Mrs Bell asks the children for help.','She repairs the clock alone.','She rings the bells with her hands.']},
+    b2:{s:'Hardly anyone in town has ever seen Mrs Bell, yet everyone relies on her. For thirty years she has looked after the clock, climbing all 214 steps every single morning to oil the ancient wheels and make sure the time is exactly right. Tonight matters more than any other night: at midnight the bells must ring twelve times, or, as the old townspeople say, the New Year simply won\'t arrive. At eleven thirty, Mrs Bell hears something that makes her blood run cold: click… click… and then silence. The minute hand has frozen. Grabbing her toolbox and torch, she realises with horror that ten gears are missing.',
+     q:[['Why is tonight more important than other nights?','The bells must ring at midnight or the New Year won\'t arrive.'],['"Makes her blood run cold": how does she feel?','Very frightened.'],['Who might have taken the gears? Give two theories.','Your own ideas!']]}},
+   {t:'The carousel owner',p:[835,600],r:110,
+    a2:{s:'Mr Rossi\'s grandfather made this carousel. Every horse has a name: Snowball, Pepper, Duchess and Captain. Every winter Mr Rossi paints the horses and puts up new lights. Children ask, "Are the horses real?" He always says, "Only at midnight!" Tonight a little boy is standing near the carousel. He has no money for a ticket. Mr Rossi walks to him and smiles.',
+     q:[['Who made the carousel?','Mr Rossi\'s grandfather.'],['What does Mr Rossi say about the horses?','They are real only at midnight.']],end:['Mr Rossi gives the boy a free ride.','The boy goes home.','A horse starts to move.']},
+    b2:{s:'The carousel has been in Mr Rossi\'s family for three generations. His grandfather carved every horse by hand and gave each one a name, and Mr Rossi still repaints Snowball, Pepper, Duchess and Captain every single winter. Children often ask him whether the horses are real, and he always gives the same mysterious answer: "Only at midnight." This evening he noticed a small boy standing by the fence, watching the ride go round and round without asking for anything. It was obvious that he couldn\'t afford a ticket. Mr Rossi walked over and said quietly, "Captain has been lonely all evening. I don\'t suppose you could keep him company?"',
+     q:[['How do we know the boy couldn\'t afford a ticket?','He watched without asking for anything.'],['Why doesn\'t Mr Rossi just say "Have a free ride"?','So the boy doesn\'t feel embarrassed.']]}}
+  ];
+  el.innerHTML='<div class="tabs">'+T.map((s,i)=>`<button data-i="${i}">${esc(s.t)}</button>`).join('')+'</div><div id="st"></div>';
+  const show=i=>{
+    STORY_TAB=i;el.querySelectorAll('.tabs button').forEach((b,j)=>b.classList.toggle('on',i===j));
+    const s=T[i],v=B2?s.b2:s.a2;setChar(STORY_CHAR[i]);
+    if(AU){AU.pause();AU=null}
+    $('#st').innerHTML=`<div class="card"><div class="row" style="margin:0 0 8px"><button class="btn" id="sp">Listen</button><button class="btn alt" id="sh">Hide the text</button><span class="small" id="sm"></span></div><div class="timer" style="margin-bottom:10px"><i id="sb" style="width:0;transition:none"></i></div><p style="margin:0" id="stxt">${esc(v.s)}</p></div><b>1. Who is it? Find this person.</b><div id="pk"></div>
+    <div id="after" hidden>${v.q.map((q,k)=>`<div class="card"><b>${k+2}. ${esc(q[0])}</b><div class="row"><button class="btn alt" data-a="${k}">Show answer</button></div><p id="av${k}" hidden>${esc(q[1])}</p></div>`).join('')}
+    <div class="card"><b>${v.q.length+2}. What happens next?</b>${v.end?`<div class="opts" style="margin-top:8px">${v.end.map(e=>`<button>${esc(e)}</button>`).join('')}</div><p class="small" style="margin:8px 0 0">Choose one and say why.</p>`:'<p class="small" style="margin:4px 0 0">Continue the story in two or three sentences.</p>'}</div></div>`;
+    // recording of the whole story: audio/story_1_a2.mp3 …
+    let au=null;const sp=$('#sp');
+    sp.onclick=()=>{
+      if(!au){const a=au=new Audio(`audio/story_${i+1}_${LV}.mp3`);
+        a.ontimeupdate=()=>{const b=$('#sb');if(b&&a.duration&&AU===a)b.style.width=a.currentTime/a.duration*100+'%'};
+        a.onended=()=>{sp.textContent='Listen again'};
+        a.onerror=()=>{au=null;sp.textContent='Listen';$('#sm').textContent='No recording yet. Read the text.'}}
+      if(au.paused){AU=au;au.play().catch(()=>{});sp.textContent='Pause'}else{au.pause();sp.textContent='Continue'}};
+    $('#sh').onclick=()=>{const t=$('#stxt');t.hidden=!t.hidden;$('#sh').textContent=t.hidden?'Show the text':'Hide the text'};
+    picker($('#pk'),s.p,s.r,()=>{$('#after').hidden=false},s.box,s.hint);
+    $('#after').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a)$('#av'+b.dataset.a).hidden=false;else{b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('ok'));b.classList.add('ok')}};
+  };
+  el.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
+  show(STORY_TAB);
+};
+
+R.overheard=el=>{
+  const B2=LV==='b2';
+  // [A2 line, B2 line, [x,y], radius, wish label, part of the picture]; 8 of the 12 voices are picked each time; recordings: audio/overheard_01_a2.mp3 …
+  const L=[
+   ['Faster, Mum, faster! My present is on the sled with me!','Careful, Mum! If we go any faster, my present is going to fly right off the sled!',[813,893],16,'A sled ride with a present'],
+   ['This sled is very heavy! You and the present, ha ha!','I\'m pulling the sled, the shopping and you. Next year, it\'s your turn to pull me!',[757,870],16,'Next year\'s deal'],
+   ['This big red present is for my wife. Shh! It\'s a secret!','I\'ve hidden this present for three weeks. If she sees it before midnight, the surprise is ruined!',[1053,880],16,'The secret present'],
+   ['Look! I bought a present for Grandma with my own money!','I saved my pocket money for two whole months to buy this for Grandma. I can\'t wait to see her face!',[1585,817],18,'Grandma\'s present',RIGHT],
+   ['Dad, can we ride the carousel one more time? Please!','Dad, you promised: one more ride on the carousel and then hot chocolate. A promise is a promise!',[827,815],13,'One more ride'],
+   ['Happy New Year, my friend! Let\'s meet here again next year!','We\'ve met under this clock every New Year\'s Eve since we were at school. Same time next year?',[1007,863],14,'Friends forever'],
+   ['I love my big hat! The snow can\'t get in my eyes.','Everyone laughed at this hat, but look who\'s staying dry while it snows!',[930,907],16,'The best hat on the square'],
+   ['Mmm! I can smell hot chocolate. Where is it?','Something smells of cinnamon and chocolate, and I\'m not leaving this square until I find it!',[707,893],16,'The hot chocolate hunt'],
+   ['I want to buy gingerbread at the market. It\'s my favourite!','Those gingerbread hearts at the stall are calling my name. Just one more… or maybe three.',[1457,840],18,'Gingerbread hearts',RIGHT],
+   ['This is our first New Year together. Let\'s walk around the square!','Exactly one year ago we met right here, at this market. Shall we make it our New Year tradition?',[140,827],30,'A first New Year together',LEFT],
+   ['I\'m going home to cook New Year dinner for twelve people!','Twelve guests, one small oven and two hours until midnight. Wish me luck!',[203,867],18,'Dinner for twelve',LEFT],
+   ['Happy New Year! I\'m eighty, but I come here every year.','Eighty winters, and I still get excited when the carousel lights come on. Some things you never grow out of.',[1415,817],18,'Eighty happy winters',RIGHT]];
+  // two other people shown next to the speaker (chosen so the clue in the line tells them apart)
+  const D=[[[827,815],[870,860]],[[930,907],[707,893]],[[940,803],[677,870]],[[1540,847],[1457,840]],[[977,787],[1007,863]],[[977,787],[707,893]],
+           [[1007,863],[870,860]],[[870,860],[930,907]],[[1508,853],[1415,817]],[[203,867],[65,773]],[[120,827],[238,757]],[[1585,817],[1457,840]]];
+  // one picture clue per voice, shown above the picture: [A2, B2]
+  const CLUE=[
+   ['Look for a little one riding on a sled.','Look for someone enjoying a free ride across the snow.'],
+   ['Look for a mum in a snow-white hat with a rope in her hand.','Look for a hat as white as fresh snow, and a rope that leads to someone small.'],
+   ['Look for a man with a big red box in his hands.','Look for someone carrying a secret wrapped in red.'],
+   ['Look for a boy in a coat as green as a Christmas tree.','Look for the smallest shopper, dressed in evergreen.'],
+   ['Look for a little girl holding her dad\'s hand.','Look for a small hand inside a much bigger one.'],
+   ['Look for a coat as pink as a sugar mouse.','Look for a coat the colour of strawberry ice cream.'],
+   ['Look for the biggest hat on the square.','Look for a hat so wide it could be an umbrella.'],
+   ['Look for a coat as yellow as honey cake.','Look for a collar as soft and white as a snowdrift.'],
+   ['Look for a coat as red as a Christmas bauble.','Look for a coat the colour of holly berries.'],
+   ['Look for a honey-yellow coat arm in arm with a dark blue one.','Look for a honey-coloured coat that never lets go of a midnight-blue one.'],
+   ['Look for a red hat above a coat as blue as the winter sea.','Look for a hat as red as a robin\'s breast, on a coat of deep winter blue.'],
+   ['Look for a tall gentleman right beside the Christmas tree.','Look for a gentleman with eighty winters behind him and a Christmas tree beside him.']];
+  const N=8,ord=shuffle(L.map((_,i)=>i)).slice(0,N),jar=[];let k=0;
+  const say=(i,onFail)=>{if(AU)AU.pause();AU=new Audio(`audio/overheard_${String(i+1).padStart(2,'0')}_${LV}.mp3`);AU.onerror=onFail;AU.play().catch(()=>AU.onerror())};
+  const draw=()=>{
+    const n=ord[k],l=L[n];setChar(null);
+    el.innerHTML=`<div class="row" style="margin:0"><span class="small" style="flex:1">Voice ${k+1} of ${N}</span><span class="jarc">✦ Wishes collected: ${jar.length} / ${N}</span></div>
+    <div class="card wishc"><div class="row" style="margin:0"><button class="pl sm" id="rp" aria-label="Listen again">▶</button><span class="big" id="ln" style="font-size:20px;flex:1">${B2?'Who whispered this wish?':'Listen! Who said it?'}</span></div><p id="lt" hidden>“${esc(B2?l[1]:l[0])}”</p></div>
+    <div id="pk"></div>
+    <div id="nx" hidden><div class="card"><b>${B2?'Make a New Year wish for this person.':'What is he or she wearing? Say: <i>Happy New Year, …!</i>'}</b></div><div class="row"><button class="btn" id="next">${k<N-1?'Next voice':'See all the wishes'}</button></div></div>
+    ${jar.length?`<div class="jar">${jar.map(j=>`<span>✦ ${esc(L[j][4])}</span>`).join('')}</div>`:''}`;
+    const showText=()=>{$('#lt').hidden=false};
+    say(n,showText);
+    $('#rp').onclick=()=>say(n,showText);
+    const cand=shuffle([[l[2],1],...D[n].map(c=>[c,0])]);
+    // zoom in on the three people: their bounding box plus room around, kept inside the picture part
+    const lim=l[5]||CROWD,xs=cand.map(c=>c[0][0]),ys=cand.map(c=>c[0][1]);
+    let x0=Math.min(...xs)-55,x1=Math.max(...xs)+55,y0=Math.min(...ys)-75,y1=Math.max(...ys)+40;
+    const minW=240;if(x1-x0<minW){const m=(x0+x1)/2;x0=m-minW/2;x1=m+minW/2}
+    const minH=(x1-x0)*.5;if(y1-y0<minH){const m=(y0+y1)/2;y0=m-minH/2;y1=m+minH/2}
+    const sh=(a,b,lo,hi)=>{if(a<lo){b+=lo-a;a=lo}if(b>hi){a-=b-hi;b=hi}return [Math.max(a,lo),Math.min(b,hi)]};
+    [x0,x1]=sh(x0,x1,lim[0]-120,lim[2]+120);[x0,x1]=sh(x0,x1,0,IW);[y0,y1]=sh(y0,y1,0,IH);
+    const bw=x1-x0,bh=y1-y0;
+    $('#pk').innerHTML=`<p class="clue">${esc(CLUE[n][B2?1:0])}</p><div class="pic wide" style="aspect-ratio:${bw}/${bh}"><img src="square.jpg" alt="Part of the square. Click on the person who said it." style="width:${IW/bw*100}%;left:${-x0/bw*100}%;top:${-y0/bh*100}%"></div><p class="small" style="text-align:center" id="pmsg">${B2?'Who said it? Click on the person.':'Listen. Who is it? Click on the person.'}</p>`;
+    let solved=false;const pic=$('#pk .pic');
+    pic.onclick=e=>{if(solved)return;
+      const r=pic.getBoundingClientRect(),x=x0+(e.clientX-r.left)/r.width*bw,y=y0+(e.clientY-r.top)/r.height*bh;
+      pic.querySelectorAll('.mk').forEach(m=>m.remove());
+      const ok=Math.abs(x-l[2][0])<l[3]+4&&y>l[2][1]-48&&y<l[2][1]+46,m=document.createElement('span');m.className='mk'+(ok?'':' no');
+      const [px,py]=ok?l[2]:[x,y];m.style.left=(px-x0)/bw*100+'%';m.style.top=(py-y0)/bh*100+'%';pic.appendChild(m);
+      if(ok){solved=true;$('#pmsg').textContent='Yes! That\'s the one.';showText();setChar(OVERHEARD_CHAR[n]);if(!jar.includes(n))jar.push(n);$('#nx').hidden=false;$('.jarc').textContent=`✦ Wishes collected: ${jar.length} / ${N}`}
+      else $('#pmsg').textContent='Not this one. Read the clue again and listen once more.'};
+    $('#next').onclick=()=>{if(k<N-1){k++;draw()}else end()};
+  };
+  const end=()=>{setChar(null);el.innerHTML=`<div class="card wishc"><b class="big" style="font-size:22px">The wish jar is full!</b><div class="jar">${jar.map(j=>`<span>✦ ${esc(L[j][4])}</span>`).join('')}</div><p class="small">${B2?'Which wish do you like most, and why? What is your own wish for next year?':'Which wish do you like? What is your New Year wish? <i>I want to… · I wish…</i>'}</p></div><div class="row"><button class="btn alt" id="again">Start again</button></div>`;$('#again').onclick=()=>{k=0;jar.length=0;draw()}};
+  draw();
+};
+
+// ---- 3D presents (lib/gifts.js draws them, lib/three.min.js is the engine): loaded only when the stall opens ----
+let GIFTS=null;
+const gifts=()=>GIFTS=GIFTS||['lib/three.min.js','lib/gifts.js'].reduce((q,src)=>q.then(()=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)})),Promise.resolve()).then(()=>window.Gifts).catch(()=>{GIFTS=null;return null});
+
+// ---- student's voice: recorded in the browser only, never uploaded ----
+let REC=null;
+const Mic={on:!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder),
+  stop(){if(REC){const r=REC;REC=null;r.drop=true;try{r.m.stop()}catch(e){}r.s.getTracks().forEach(t=>t.stop())}},
+  async start(done){const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    const m=new MediaRecorder(s),parts=[],r=REC={m,s};m.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+    m.onstop=()=>{s.getTracks().forEach(t=>t.stop());if(REC===r)REC=null;if(!r.drop)done(URL.createObjectURL(new Blob(parts,{type:m.mimeType})))};m.start()}};
+
+// ---- Market Stall: a guided conversation, one step at a time ----
+R.stall=el=>{
+  const B2=LV==='b2',PRICE=4,t=(a,b)=>B2?b:a;
+  const G=['hot apple punch','gingerbread heart','glass bauble','red mittens','roasted chestnuts','snow globe','candy canes','warm socks','wooden nutcracker','scented candle','golden star','toy train'];
+  const v=(x)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${x}</svg>`;
+  const ICON=[
+   v('<path d="M10 18h24l-3 22H13z" fill="#c8412f"/><path d="M33 22h5a4 4 0 0 1 0 12h-6" fill="none" stroke="#c8412f" stroke-width="4"/><path d="M10 18h24l-.6 5H10.6z" fill="#f2b25a"/><path d="M17 13q-3-4 0-8M25 13q-3-4 0-8" stroke="#9a8877" stroke-width="2.5" fill="none"/>'),
+   v('<path d="M24 42L7 24a10 10 0 0 1 17-12 10 10 0 0 1 17 12z" fill="#a9652f"/><path d="M24 37L11 23a7 7 0 0 1 13-7 7 7 0 0 1 13 7z" fill="none" stroke="#fff3df" stroke-width="2.5" stroke-dasharray="3 3"/>'),
+   v('<circle cx="24" cy="28" r="15" fill="#c8302c"/><rect x="19" y="8" width="10" height="7" fill="#d9a441"/><path d="M24 18l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff3df"/>'),
+   v('<g fill="#c8302c"><path d="M6 36V17a8 8 0 0 1 16 0v19z"/><path d="M20 26l4-5a3.5 3.5 0 0 1 5 5l-8 9z"/></g><path d="M5 35h18v8H5z" fill="#1d2b55"/><g fill="#e2483d"><path d="M29 30V14a7 7 0 0 1 14 0v16z"/><path d="M31 21l-3-4a3 3 0 0 0-4 4l6 8z"/></g><path d="M28 29h16v7H28z" fill="#1d2b55"/><path d="M14 15v12M8 21h12" stroke="#fff3df" stroke-width="2.5"/>'),
+   v('<path d="M8 27h32l-6 17H14z" fill="#c8a067"/><path d="M8 27h32l-1.500 5H9.500z" fill="#a97f45"/><g fill="#6b2f14"><path d="M16 9q9 6 7 13-7 6-14 0-2-7 7-13z"/><path d="M33 9q9 6 7 13-7 6-14 0-2-7 7-13z"/></g><path d="M24.500 14q9 6 7 13-7 6-14 0-2-7 7-13z" fill="#8a4320"/><path d="M19 25q5.500-3 11 0-5.500 5-11 0z" fill="#e6bf8c"/>'),
+   v('<circle cx="24" cy="21" r="16" fill="#bfe0ee"/><path d="M11 30h26a16 16 0 0 1-26 0z" fill="#fff"/><path d="M24 10l7 20H17z" fill="#2f7a4f"/><path d="M12 36h24l3 8H9z" fill="#8a4a26"/><circle cx="16" cy="18" r="1.6" fill="#fff"/><circle cx="33" cy="16" r="1.6" fill="#fff"/>'),
+   v('<g fill="none"><path d="M16 44V18a8 8 0 0 1 16 0v3" stroke="#8c1c1c" stroke-width="11"/><path d="M16 43V18a8 8 0 0 1 16 0v2" stroke="#fff" stroke-width="8"/><path d="M16 43V18a8 8 0 0 1 16 0v2" stroke="#d3302c" stroke-width="8" stroke-dasharray="5 5"/></g>'),
+   v('<path d="M14 6h14v20l10 7a6 6 0 0 1-5 10H20q-6 0-6-7z" fill="#2f7a4f"/><path d="M12 5h18v9H12z" fill="#c8302c"/><path d="M14 19h14M14 25h14" stroke="#c8302c" stroke-width="3"/>'),
+   v('<rect x="15" y="3" width="18" height="11" fill="#1d2b55"/><rect x="16" y="14" width="16" height="10" fill="#f0bd92"/><path d="M18 20h12v6H18z" fill="#fff"/><path d="M13 25h22v13H13z" fill="#c8302c"/><path d="M22 25h4v13h-4z" fill="#d9a441"/><path d="M15 38h8v7h-8zM25 38h8v7h-8z" fill="#1d2b55"/>'),
+   v('<path d="M24 4q7 8 0 13-7-5 0-13z" fill="#f2a33a"/><rect x="15" y="18" width="18" height="22" fill="#e59a86"/><path d="M15 24h18v9H15z" fill="#c8302c"/><path d="M10 40h28v4H10z" fill="#d9a441"/>'),
+   v('<path d="M24 4l6 13 14 2-10 10 3 15-13-8-13 8 3-15L4 19l14-2z" fill="#e8b23a"/><path d="M24 4v32l-13 8 3-15L4 19l14-2z" fill="#f6d06b"/>'),
+   v('<path d="M6 16h15v19H6z" fill="#c8302c"/><path d="M21 22h20v13H21z" fill="#2f7a4f"/><path d="M32 11h6v11h-6z" fill="#1d2b55"/><rect x="9" y="19" width="8" height="7" fill="#f6d06b"/><circle cx="13" cy="37" r="5.5" fill="#1d2b55"/><circle cx="27" cy="38" r="4.5" fill="#1d2b55"/><circle cx="37" cy="38" r="4.5" fill="#1d2b55"/>')];
+  // words to describe each present: [A2, B2]
+  const LOOK=[
+   [['It\'s hot and sweet.','I can see an orange.','The cup is red.'],['It\'s served in a chunky red mug.','There\'s a cinnamon stick poking out.','I bet it smells of oranges.']],
+   [['It\'s a brown heart.','It has white dots.','You can eat it!'],['It\'s decorated with white icing.','It looks too pretty to eat.','You could hang it on the tree.']],
+   [['It\'s red and round.','It has gold lines.','It\'s for the tree.'],['It\'s made of glass, so it\'s fragile.','There are gold bands running around it.','It\'d catch the light beautifully.']],
+   [['They are red.','They have white snowflakes.','You wear them on your hands.'],['They\'re knitted and look really cosy.','They\'re joined by a string, so you can\'t lose one.','They\'d keep anyone\'s fingers warm.']],
+   [['They are brown and hot.','They are in a paper bag.','You can eat them.'],['They come in a striped paper cone.','They must be straight off the fire.','They\'re best eaten while they\'re hot.']],
+   [['I can see a small house.','There are two trees.','It\'s snowing inside!'],['There\'s a tiny cottage inside.','When you shake it, a blizzard starts.','It reminds me of…']],
+   [['They are red and white.','They have a green bow.','They are sweet.'],['They\'re tied together with a green ribbon.','They taste of peppermint, I suppose.','They\'d look great on a tree.']],
+   [['They are green and red.','They are long and warm.','You wear them on your feet.'],['They look thick and woolly.','There\'s a striped cuff at the top.','They\'re perfect for a cold floor.']],
+   [['He has a big hat.','His coat is red.','He is made of wood.'],['He\'s carved out of wood and painted by hand.','He looks rather serious, doesn\'t he?','He\'s dressed like a soldier.']],
+   [['It\'s pink and red.','It has a gold plate.','It smells nice.'],['It\'s standing on a golden plate.','There are holly berries around the bottom.','It would make any room feel cosy.']],
+   [['It\'s gold and big.','It has five points.','It goes on top of the tree.'],['It sits right at the top of the tree.','Its sides catch the light.','The spring at the bottom holds it in place.']],
+   [['It\'s green and red.','It has ten wheels.','There are presents on it!'],['It\'s pulling a wagon full of presents.','The wheels really turn!','It looks like an old steam engine.']]];
+  // the shopping list: [name, "for …" , A2 clue, B2 clue, goods that suit this person]
+  const WHO=shuffle([
+   ['Grandma','Her hands and feet are always cold.','She complains that her fingers and toes are freezing from October to April.',[0,3,7]],
+   ['your little cousin Tom','He is five and he loves toys.','He\'s five and obsessed with anything that rolls, marches or sparkles.',[5,8,11]],
+   ['your best friend Mia','She loves sweet things!','She has a serious sweet tooth and always finds the last biscuit.',[1,6]],
+   ['Dad','He is always hungry.','He can never walk past anything warm and tasty.',[0,1,4]],
+   ['Aunt Rose','She has a very big Christmas tree.','She starts decorating her tree in November and never thinks it\'s finished.',[2,6,10]],
+   ['your teacher','Your teacher likes quiet evenings at home.','After a long term, your teacher dreams of one quiet, cosy evening.',[0,7,9]]]).slice(0,3);
+  const got={};                                              // person → item
+  const the=g=>'the '+g,cap=x=>x[0].toUpperCase()+x.slice(1),my=w=>w.replace(/^your /,'my ').replace(/^(Grandma|Dad)$/,'my $1').replace('my Grandma','my grandma').replace('my Dad','my dad');
+  const list=()=>`<div class="card lst"><b>Your shopping list</b><ul>${WHO.map(w=>`<li class="${got[w[0]]!==undefined?'ok':''}"><b>${cap(w[0])}.</b> ${esc(w[B2?2:1])}${got[w[0]]!==undefined?` <span>✓ ${esc(G[got[w[0]]])}</span>`:''}</li>`).join('')}</ul></div>`;
+  // small talk: [A2 line, B2 line, A2 phrases, B2 phrases]; recordings stall_talk_01…08
+  const TALK=[
+   ['It\'s very cold tonight, isn\'t it?','Cold enough for you? I can\'t feel my toes, and I\'ve been standing here since four.',['Yes, it\'s very cold!','It\'s OK, I have a warm coat.'],['Since four? You must be frozen!','It\'s freezing, but I wouldn\'t miss this.']],
+   ['Did you ride the carousel?','Have you been on the carousel yet? The queue\'s been crazy all evening.',['Yes, I did. It was fun!','No, not yet.'],['Not yet. Is it worth the wait?','I have, and I\'d go again!']],
+   ['Are you from this town?','I haven\'t seen you around before. Are you visiting, or have you just moved here?',['Yes, I live here.','No, I\'m from…'],['I\'m just visiting for the holidays.','I\'ve just moved here, actually.']],
+   ['What are you doing tonight?','So, any big plans for tonight, or are you just taking it easy?',['I\'m having dinner with my family.','I\'m going to a party.'],['We\'re having a few friends over.','Nothing special, just a quiet night in.']],
+   ['I like your hat!','Now that\'s a fantastic hat. Did you get it here at the market?',['Thank you! It\'s new.','Thanks! I like your scarf!'],['Oh, this? I\'ve had it for years!','Thanks! It was a present from…']],
+   ['Do you like snow?','They say we\'ll get another ten centimetres tonight. Are you a snow person, or can\'t you wait for spring?',['Yes, I love it!','Not really. I like summer.'],['I love it, as long as I\'m indoors.','Honestly, I can\'t wait for spring.']],
+   ['What do you want for New Year?','If you could have any present this year, anything at all, what would it be?',['I want a…','I want to travel to…'],['If I could have anything, I\'d…','I\'ve always wanted to…']],
+   ['Oh! The clock is not working. Strange!','Have you noticed the clock\'s stopped? Something funny\'s going on in this town tonight, mark my words.',['Yes! It stopped at 11:59.','I\'m looking for the gears!'],['I have! In fact, I\'m trying to fix it.','You don\'t say! What do you think happened?']]];
+  // a surprise at the end: [scene A2, scene B2, line A2, line B2, task A2, task B2, phrases A2, phrases B2, free item?]; recordings stall_twist_01…06
+  const TW=[
+   ['You see a beautiful music box. You ask for it.','You spot a gorgeous music box and ask for it.','Sorry! I don\'t have any more. Do you want something else?','Oh, I\'m terribly sorry, I\'ve just sold the very last one. Can I interest you in something else?','Say what you want: something else, or nothing.','Show you\'re disappointed, then ask what the seller recommends.',['Oh, what a pity!','No, thank you.','Do you have…?'],['Oh, that\'s a shame!','What would you recommend instead?','Never mind, I\'ll leave it.']],
+   ['You see a golden music box. You ask: "How much is it?"','You ask about the price of a golden music box.','That\'s fifty coins, please.','That\'ll be fifty coins. I know, I know, but it\'s handmade, you see.','It\'s too expensive! Ask for a lower price.','Bargain! Offer less and give a reason.',['That\'s too expensive.','Can I have it for thirty?','Sorry, I can\'t buy it.'],['Fifty? That\'s a bit steep!','Is there any chance you could do it for thirty?','I\'ll take it if you throw in…']],
+   ['You give the seller a very big banknote.','You hand the seller a huge banknote.','Oh no, I don\'t have any change.','Ah, I\'m afraid I\'ve run out of change. Have you got anything smaller?','Find an answer to the problem.','Solve the problem politely.',['Sorry! I have a card.','Can you ask your friend?','You can keep the change!'],['Would you mind if I paid by card?','Could you ask the next stall?','Don\'t worry, keep the change.']],
+   ['You want to go, but the seller stops you.','You\'re about to leave when the seller stops you.','Wait! Today is a special day. Buy one, get one free!','Today only: buy one, get one free! So, what are you going to choose as your second item?','Say what you want and why you like it.','Accept the offer and explain your choice.',['Wow, thank you!','I want the…','I like it because…'],['That\'s so generous of you!','In that case, I\'ll go for the…','I\'ve always wanted one of those.']],
+   ['You want to go, but the seller doesn\'t stop talking!','You need to go, but the seller won\'t stop talking.','My cat is orange. My cat likes snow. My cat eats fish. My cat sleeps a lot…','…and then my cousin, the one who lives by the sea, not the other one, said he\'d been to this market in nineteen-ninety…','Stop the seller politely. You have to go!','Interrupt politely and get away without being rude.',['Sorry, I have to go!','Your cat is lovely, but…','My friend is waiting.'],['Sorry to interrupt, but…','I\'d love to hear the rest another time.','I really must dash.']],
+   ['The seller comes close and speaks very quietly…','The seller leans in and lowers her voice…','Psst! I saw a man near the clock tower. He had a big bag!','Between you and me, I saw someone sneaking around the clock tower about an hour ago. Carrying something heavy, he was. Funny, that.','Ask a question about the man.','You\'re a detective now: ask two questions.',['What was in the bag?','What did he look like?','Where did he go?'],['Could you describe him?','Which way did he go?','What do you think he was carrying?']]];
+  const S0={hello:t('Good evening! Welcome to my stall!','Evening! Come in, come in, out of the snow. Lovely night for it, isn\'t it?'),b1:t('What would you like?','Right then, what can I get you?'),b2:t('That\'s four coins, please.','That\'ll be four coins, please. Do you want a bag for that?'),b3:t('Anything else?','Anything else I can tempt you with? The gingerbread\'s still warm.'),bye:t('Thank you! Happy New Year!','Lovely doing business with you. Have a wonderful New Year, and don\'t get lost in the crowd!')};
+  const NAMES=['Hello','Small talk','Shopping','Surprise!','Goodbye'];
+  const talk=shuffle(TALK.map((_,i)=>i)).slice(0,2),tw=Math.floor(Math.random()*TW.length);
+  let money=12,bag=[],log=[],free=false;
+  const pad=i=>String(i+1).padStart(2,'0');
+  const bar=n=>`<div class="stp">${NAMES.map((x,i)=>`<span class="${i<n?'ok':i===n?'on':''}">${x}</span>`).join('')}</div>`;
+  const purse=()=>`<div class="row" style="margin:6px 0"><span class="wallet">${money} coins</span><span class="small">${bag.length?'Your bag: '+bag.join(', '):'Your bag is empty'}</span></div>`;
+  // the seller speaks by herself; her words appear when she has finished
+  const say=(file,text,scene,n,then)=>{
+    Mic.stop();log.push({s:file});
+    el.innerHTML=bar(n)+purse()+(scene?`<p class="scene">${esc(scene)}</p>`:'')+`<div class="card sel"><div class="row" style="margin:0"><button class="pl sm" id="rep" aria-label="Listen again">▶</button><b>The seller</b><span class="small" id="sst">is speaking…</span></div><p class="big" id="stx" style="font-size:20px;margin:8px 0 0" hidden>${esc(text)}</p></div><div id="you"></div>`;
+    pb.scrollTop=0;const box=$('#stx'),st=$('#sst');
+    const shown=()=>{if(!box.isConnected)return;st.textContent='says:';if(box.hidden){box.hidden=false;then($('#you'))}};
+    const go=()=>{st.textContent='is speaking…';voice(file,(ok,why)=>{if(!box.isConnected)return;
+      if(why==='blocked'){st.innerHTML='<b style="color:var(--gold)">← click to listen</b>';return}
+      shown();if(why==='load')st.innerHTML='<b style="color:var(--gold)">← no sound, click to try again</b>'})};
+    $('#rep').onclick=go;go()};
+  // the student answers: record (or just say it), listen back, go on
+  const answer=(box,task,ph,next,label='Next')=>{
+    const chips=`<div class="phr">${ph.map(p=>`<span>${esc(p)}</span>`).join('')}</div>`;
+    box.innerHTML=`<div class="card you"><b>Your turn</b><p style="margin:4px 0 8px">${esc(task)}</p>${B2?`<details><summary>Need a phrase?</summary>${chips}</details>`:chips}
+      <div class="row">${Mic.on?'<button class="btn red" id="rec">● Record my answer</button>':''}<button class="btn alt" id="hear" hidden>▶ My answer</button><button class="btn" id="nxt">${Mic.on?'Skip recording':label}</button></div><p class="small" id="mst" aria-live="polite">${Mic.on?'Press the red button and answer the seller.':'Say your answer aloud, then go on.'}</p></div>`;
+    const rec=$('#rec'),hear=$('#hear'),nx=$('#nxt'),ms=$('#mst'),slot={};log.push(slot);
+    if(rec)rec.onclick=async()=>{
+      if(REC){REC.m.stop();return}
+      if(AU)AU.pause();rec.disabled=true;
+      try{await Mic.start(url=>{slot.me=url;if(!rec.isConnected)return;rec.textContent='● Record again';rec.classList.remove('live');hear.hidden=false;nx.disabled=false;nx.textContent=label;ms.textContent='Listen to yourself, record again or go on.'});
+        if(!rec.isConnected){Mic.stop();return}
+        rec.textContent='■ Stop';rec.classList.add('live');nx.disabled=true;ms.textContent='Recording… Speak now!'}
+      catch(e){Mic.on=false;rec.remove();nx.textContent=label;ms.textContent='The microphone is not available here. Just say your answer aloud, then go on.'}
+      rec.disabled=false};
+    hear.onclick=()=>{if(AU)AU.pause();AU=new Audio(slot.me);AU.play().catch(()=>{})};
+    nx.onclick=()=>{Mic.stop();next()};
+    box.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  const goods=(title,pick)=>`<div class="card"><b>${title}</b><div class="goods" style="margin-top:8px">${G.map((g,i)=>`<button data-g="${i}" ${bag.includes(g)?'disabled':''}>${ICON[i]}<b>${esc(cap(g))}</b><span>${pick}</span></button>`).join('')}</div></div><div id="ans"></div>`;
+  const start=()=>{el.innerHTML=`<div class="card"><b class="big" style="font-size:21px">Your mission</b><p style="margin:6px 0 0">${t('Buy three New Year presents. Every present costs <b>4 coins</b>, and you have <b>12 coins</b>. Read the list and think: what will each person like? Then talk to the seller.','You need a present for everyone on your list. You have <b>12 coins</b>, and everything costs <b>4</b>. Choose something that really suits each person, chat with the seller and be ready for a surprise.')}</p></div>${list()}
+      <div class="row"><button class="btn" id="s0">Go to the stall</button>${Mic.on?'<span class="small">Allow the microphone to record your answers.</span>':''}</div>`;
+    // ask for the microphone before the talk begins, not in the middle of it
+    $('#s0').onclick=async e=>{e.target.disabled=true;if(Mic.on)try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(x=>x.stop())}catch(err){Mic.on=false}if(e.target.isConnected)hello()}};
+  const hello=()=>say('stall_hello',S0.hello,'',0,b=>answer(b,t('Say hello to the seller.','Greet the seller and say something about the evening.'),t(['Good evening!','Hello! What a nice stall!'],['Evening! It certainly is.','Hello! Your stall looks wonderful.']),()=>chat(0)));
+  const chat=k=>{const i=talk[k],x=TALK[i];say('stall_talk_'+pad(i),x[B2?1:0],'',1,b=>answer(b,t('Answer the seller. Then ask: "And you?"','Answer, then keep the conversation going with a question.'),[...x[B2?3:2],t('And you?','How about you?')],()=>k<1?chat(1):shop(true)))};
+  const shop=first=>say(first?'stall_buy_01':'stall_buy_03',first?S0.b1:S0.b3,'',2,b=>{
+    if(!first&&!money){answer(b,t('You have no more coins. Say no politely.','You\'ve spent everything. Turn her down politely.'),t(['No, thank you.','That\'s all, thanks.'],['No, that\'s everything, thanks.','I\'d love to, but I\'m out of coins!']),surprise);return}
+    b.innerHTML=list()+goods(first?'Choose a present':'Choose the next present, or finish',PRICE+' coins')+(first?'':'<div class="row"><button class="btn alt" id="enough">No more, thank you</button></div>');
+    if(!first)$('#enough').onclick=()=>answer(b,t('Say no politely.','Turn her down politely.'),t(['No, thank you.','That\'s all, thanks.'],['No, that\'s everything, thanks.','I\'d better stop there!']),surprise);
+    b.querySelector('.goods').onclick=e=>{const c=e.target.closest('[data-g]');if(!c)return;const g=G[+c.dataset.g];
+      b.querySelectorAll('[data-g]').forEach(q=>q.classList.toggle('sel',q===c));
+      const left=WHO.filter(w=>got[w[0]]===undefined);
+      const gi=G.indexOf(g),ph=LOOK[gi][B2?1:0].map(x=>`<span>${esc(x)}</span>`).join('');
+      $('#ans').innerHTML=`<div class="card"><b class="big" style="font-size:20px">${cap(g)}</b><div class="g3d" id="g3d">${ICON[gi]}</div>
+        <p class="small" id="ghint" style="text-align:center;margin:4px 0 8px">&nbsp;</p>
+        <p style="margin:0 0 4px"><b>${t('Turn it around. What is it like?','Turn it around and describe it to someone who can\'t see it.')}</b></p>${B2?`<details><summary>Need a phrase?</summary><div class="phr">${ph}</div></details>`:`<div class="phr">${ph}</div>`}</div>
+        <div class="card"><b>Who is ${the(g)} for?</b><div class="row" id="fw">${left.map((w,i)=>`<button class="btn alt" data-w="${i}">${cap(w[0])}</button>`).join('')}</div></div><div id="ask"></div>`;
+      const stage=$('#g3d');gifts().then(m=>{if(!m||!stage.isConnected)return;
+        try{const old=stage.innerHTML;stage.innerHTML='';try{m.show(stage,gi)}catch(err){stage.innerHTML=old;return}
+          $('#ghint').textContent=gi===5?'Drag it to shake the snow!':'Drag it to turn it around.'}catch(err){}});
+      $('#fw').onclick=e=>{const f=e.target.closest('[data-w]');if(!f)return;const w=left[+f.dataset.w];$('#fw').querySelectorAll('button').forEach(q=>q.classList.toggle('sel',q===f));
+        answer($('#ask'),t(`Ask for ${the(g)}. Say who it is for and why.`,`Ask politely for ${the(g)} and explain why it's right for ${my(w[0]).replace(/^my /,'your ')}.`),
+          t([`Can I have ${the(g)}, please?`,`It's for ${my(w[0])}.`,'Because…'],[`Could I have ${the(g)}, please?`,`I'm looking for something for ${my(w[0])}.`,'It\'d be perfect, because…']),()=>pay(g,w))};
+      $('#ans').scrollIntoView({block:'nearest',behavior:'smooth'})};
+    b.scrollIntoView({block:'nearest',behavior:'smooth'})});
+  const pay=(g,w)=>say('stall_buy_02',S0.b2,`The seller gives you ${the(g)}.`,2,b=>answer(b,t('Pay the seller.','Pay, and answer her question.'),t(['Here you are.','Here are four coins.'],['Here you go. No bag, thanks.','Yes, please, a bag would be great.']),()=>{money-=PRICE;bag.push(g);got[w[0]]=G.indexOf(g);Amb.shot('sfx_coins',.6);shop(false)},'Pay 4 coins'));
+  const surprise=()=>{const x=TW[tw],isFree=tw===3;say('stall_twist_'+pad(tw),x[B2?3:2],x[B2?1:0],3,b=>{
+    if(!isFree){answer(b,x[B2?5:4],x[B2?7:6],bye);return}
+    b.innerHTML=goods('Choose a free present for yourself','free!');
+    b.querySelector('.goods').onclick=e=>{const c=e.target.closest('[data-g]');if(!c)return;const g=G[+c.dataset.g];b.querySelectorAll('[data-g]').forEach(q=>q.classList.toggle('sel',q===c));
+      answer($('#ans'),x[B2?5:4],x[B2?7:6],()=>{bag.push(g);bye()})}})};
+  const bye=()=>say('stall_bye',S0.bye,'',4,b=>answer(b,t('Say goodbye.','Say goodbye and wish her something nice.'),t(['Goodbye! Happy New Year!','Thank you! See you!'],['You too! Have a lovely evening.','Thanks for everything. Stay warm!']),end,'Finish'));
+  const end=()=>{const mine=log.filter(x=>x.me).length;
+    el.innerHTML=`${bar(5)}<div class="card"><b class="big" style="font-size:21px">Well done! Your shopping is finished.</b><p style="margin:8px 0 0">Coins left: <b>${money}</b>.</p><ul class="res">${WHO.map(w=>{const i=got[w[0]];return i===undefined?`<li><b>${cap(w[0])}:</b> no present yet. What could it be?</li>`:`<li>${ICON[i]}<span><b>${cap(w[0])}:</b> ${esc(G[i])}. ${w[3].includes(i)?'<i class="y">A great choice!</i>':'<i>An unusual choice! Explain it.</i>'}</span></li>`}).join('')}${tw===3?`<li>${ICON[G.indexOf(bag[bag.length-1])]}<span><b>You:</b> ${esc(bag[bag.length-1])}, for free</span></li>`:''}</ul></div>
+      ${mine?`<div class="card"><b>Your conversation</b><p class="small" style="margin:4px 0 8px">Listen to the whole talk: the seller and you (${mine} ${mine===1?'answer':'answers'}). It is kept only until you leave this station.</p><div class="row"><button class="btn" id="all">▶ Play the conversation</button><span class="small" id="who"></span></div></div>`:''}
+      <div class="card"><b>${t('Tell us about your presents.','Talk about your presents.')}</b><p style="margin:6px 0 0">${t('Who are they for? Why? <i>The … is for my …, because…</i>','Who is each present for, and why did you choose it? What would you say differently next time?')}</p></div>
+      <div class="row"><button class="btn alt" id="rs">Visit the stall again</button></div>`;
+    pb.scrollTop=0;$('#rs').onclick=()=>{Mic.stop();if(AU)AU.pause();R.stall(el)};
+    const all=$('#all');if(all){let run=0;all.onclick=()=>{const me=++run;if(all.dataset.on){all.dataset.on='';all.textContent='▶ Play the conversation';$('#who').textContent='';if(AU)AU.pause();return}
+      all.dataset.on=1;all.textContent='■ Stop';const list=log.filter(x=>x.s||x.me);
+      const step=i=>{if(me!==run||!all.isConnected)return;if(i>=list.length){run++;all.dataset.on='';all.textContent='▶ Play the conversation';$('#who').textContent='';return}
+        const x=list[i];$('#who').textContent=x.s?'The seller':'You';if(x.s)voice(x.s,()=>step(i+1));else{const a=AU=new Audio(x.me);a.onended=a.onerror=()=>step(i+1);a.play().catch(()=>step(i+1))}};step(0)}}};
+  gifts();
+  preload(['stall_hello','stall_buy_01','stall_buy_02','stall_buy_03','stall_bye','stall_twist_'+pad(tw),...talk.map(i=>'stall_talk_'+pad(i))]);
+  start();
+};
+
+R.windows=el=>{
+  const B2=LV==='b2';
+  const W=B2?['smoke · open window · someone shouting','wrapping paper everywhere · silence','two suitcases · a ringing phone','a candle · one plate · one glass','music stopped · everyone staring at the door','a ladder · a red hat · a footprint on the roof']
+   :['kitchen · cookies · burn · panic','cat · tree · climb · fall','grandma · video call · laugh','boy · letter · Santa · write','dog · present · eat · paper','family · dance · music · loud'];
+  el.innerHTML=`<p class="small">${B2?'Behind each window there are only clues. What has happened? Use: <i>They must be… · Someone might have… · It can\'t be… · It looks as if…</i>':'Open a window and tell us what is happening. Use: <i>A woman is… · They are… · The cat isn\'t…</i>'}</p><div class="wins">`+W.map((w,i)=>`<button class="win" aria-label="Window ${i+1}"><span>${esc(w)}</span><span class="sh">${i+1}</span></button>`).join('')+'</div>';
+  el.querySelectorAll('.win').forEach(b=>b.onclick=()=>b.classList.toggle('open'));
+};
+
+R.kitchen=el=>{
+  const B2=LV==='b2';
+  // [name, A2 amount, B2 amount]
+  const D=[
+   {n:'Hot chocolate',d:'Thick, sweet and warm',no:['fish','garlic','ketchup','pickles','potatoes'],
+    base:[['milk','two cups of milk','500 ml of whole milk'],['chocolate','a bar of chocolate','100 g of dark chocolate'],['sugar','two spoons of sugar','a tablespoon of brown sugar']],
+    ext:[['marshmallows','some marshmallows','a handful of mini marshmallows'],['cinnamon','a little cinnamon','a pinch of cinnamon'],['whipped cream','some whipped cream','a dollop of whipped cream'],['chili','a little chili','a tiny pinch of chili flakes'],['orange peel','some orange peel','a strip of orange zest']],
+    a2:['Heat the milk in a pan.','Break the chocolate into pieces.','Put the chocolate in the milk.','Stir until the chocolate melts.','Add the sugar.','Pour it into a big mug.'],
+    b2:'Gently warm the milk over a low heat, making sure it doesn\'t boil. Meanwhile, break the chocolate into small pieces. Once the milk is steaming, stir in the chocolate and keep whisking until it has completely melted and the drink looks glossy. Sweeten to taste, then pour into a warm mug.',
+    verbs:'warm · break · stir in · whisk · melt · sweeten · pour'},
+   {n:'Gingerbread men',d:'Crunchy, spicy biscuits',no:['fish','ketchup','peas','mayonnaise','onion'],
+    base:[['flour','three cups of flour','350 g of plain flour'],['butter','some butter','100 g of softened butter'],['honey','four spoons of honey','4 tablespoons of runny honey'],['ginger','two spoons of ginger','2 teaspoons of ground ginger'],['egg','one egg','one beaten egg']],
+    ext:[['cinnamon','a little cinnamon','a teaspoon of cinnamon'],['icing','some white icing','a tube of royal icing'],['raisins','some raisins','a handful of raisins'],['sprinkles','some sprinkles','a sprinkle of coloured sugar'],['orange peel','some orange peel','the zest of one orange']],
+    a2:['Mix the flour and the ginger.','Melt the butter with the honey.','Add the egg and make a dough.','Roll out the dough.','Cut out little men.','Bake them for ten minutes.'],
+    b2:'Sift the flour and ginger into a large bowl. Melt the butter and honey together, let the mixture cool slightly, then beat in the egg. Combine everything until it forms a smooth dough, wrap it and chill it for half an hour. Roll it out thinly, cut out your gingerbread men and bake them for about ten minutes, until golden at the edges.',
+    verbs:'sift · melt · beat in · combine · chill · roll out · cut out · bake'},
+   {n:'Olivier salad',d:'The classic New Year salad',no:['chocolate','marshmallows','sprinkles','maple syrup','honey'],
+    base:[['potatoes','four potatoes','4 medium potatoes'],['carrots','two carrots','2 carrots'],['eggs','four eggs','4 hard-boiled eggs'],['peas','a can of peas','a tin of green peas'],['pickles','three pickles','3 pickled gherkins'],['mayonnaise','some mayonnaise','a few spoonfuls of mayonnaise']],
+    ext:[['ham','some ham','200 g of diced ham'],['chicken','some chicken','a cooked chicken breast'],['apple','one apple','a crisp green apple'],['onion','one small onion','half a red onion'],['dill','some dill','a bunch of fresh dill']],
+    a2:['Boil the potatoes, carrots and eggs.','Wait until they are cold.','Peel them.','Cut everything into small pieces.','Add the peas and the pickles.','Mix it all with mayonnaise.'],
+    b2:'Boil the potatoes and carrots in their skins until tender, and hard-boil the eggs. Leave everything to cool completely, otherwise the salad will turn mushy. Peel and dice the vegetables and eggs into small, even cubes, then add the drained peas and chopped gherkins. Fold in the mayonnaise just before serving and season with salt and pepper.',
+    verbs:'boil · leave to cool · peel · dice · drain · fold in · season'},
+   {n:'Apple punch',d:'Hot, fruity, no alcohol',no:['fish','potatoes','mayonnaise','peas','cheese'],
+    base:[['apple juice','one litre of apple juice','a litre of cloudy apple juice'],['orange','one orange','one orange, sliced'],['cinnamon','one cinnamon stick','a cinnamon stick'],['honey','two spoons of honey','2 tablespoons of honey']],
+    ext:[['cloves','some cloves','a few whole cloves'],['ginger','a piece of ginger','a thumb-sized piece of fresh ginger'],['cranberries','some cranberries','a handful of cranberries'],['lemon','one lemon','a squeeze of lemon'],['star anise','one star anise','a star anise']],
+    a2:['Pour the apple juice into a pot.','Cut the orange into slices.','Put the orange and the cinnamon in the pot.','Add the honey.','Heat it slowly. Don\'t boil it!','Pour it into cups.'],
+    b2:'Pour the apple juice into a large pan and add the orange slices and cinnamon. Heat it gently for about fifteen minutes so the spices can infuse, but never let it boil. Stir in the honey, taste it and adjust the sweetness if necessary. Ladle it into glasses and serve while it\'s still steaming.',
+    verbs:'pour · add · heat gently · infuse · stir in · taste · adjust · ladle'},
+   {n:'Snowman pancakes',d:'Fluffy and fun',no:['fish','garlic','pickles','peas','onion'],
+    base:[['flour','one cup of flour','150 g of self-raising flour'],['milk','one cup of milk','200 ml of milk'],['eggs','two eggs','2 eggs'],['sugar','one spoon of sugar','a tablespoon of caster sugar'],['butter','a little butter','a knob of butter']],
+    ext:[['banana','a banana','a sliced banana'],['blueberries','some blueberries','a handful of blueberries'],['chocolate chips','some chocolate chips','a sprinkle of chocolate chips'],['maple syrup','some maple syrup','a drizzle of maple syrup'],['strawberries','some strawberries','a few strawberries']],
+    a2:['Mix the flour and the sugar.','Add the eggs and the milk.','Whisk it well.','Melt some butter in a pan.','Make three round pancakes: big, medium and small.','Turn them over and cook the other side.'],
+    b2:'Whisk the flour, sugar, eggs and milk together until the batter is smooth and lump-free. Melt a knob of butter in a frying pan over a medium heat. Pour in three circles of batter, one large, one medium and one small, to make your snowman. As soon as bubbles appear on the surface, flip them over and cook for another minute until golden.',
+    verbs:'whisk · melt · pour in · flip · cook · arrange · drizzle'}
+  ];
+  const SILLY=['socks','soap','a toothbrush','glue'];
+  const TW=['Your guest is vegan. What will you change?','Your guest is allergic to nuts and milk. What can you use instead?','You only have half the ingredients. What will you do?','Your little brother hates sweet things. How can you adapt it?','You have 10 minutes, not an hour. What will you skip?','You must cook for 20 people, not 4. What will you change?'];
+  const ADJ=B2?'rich · velvety · zesty · comforting · fluffy · tangy · fragrant · crispy · moreish':'sweet · hot · yummy · creamy · soft · crunchy · spicy · fresh';
+  let dish=null,bag=new Set(),step=1,order=[];
+  const draw=()=>{
+    if(step===1){
+      el.innerHTML=`<p class="small">${B2?'Choose a dish. You will plan it, explain the method and adapt it for a guest.':'Choose a dish. You will choose the ingredients and make the recipe.'}</p><div class="dishes">${D.map((d,i)=>`<button data-i="${i}"><b>${esc(d.n)}</b><span>${esc(d.d)}</span></button>`).join('')}</div>`;
+      el.querySelector('.dishes').onclick=e=>{const b=e.target.closest('button');if(!b)return;dish=D[+b.dataset.i];dish.pool=null;bag=new Set();step=2;draw()};
+      return;
+    }
+    const d=dish,all=[...d.base,...d.ext];
+    if(step===2){
+      if(!d.pool)d.pool=shuffle([...all.map(x=>[x[0],1]),...shuffle(d.no).slice(0,3).map(x=>[x,0]),[shuffle(SILLY)[0],0]]);
+      const pool=d.pool;
+      const need=d.base.filter(x=>!bag.has(x[0])).length,extras=d.ext.filter(x=>bag.has(x[0])).length;
+      el.innerHTML=`<div class="row"><b class="big" style="font-size:22px;flex:1">${esc(d.n)}</b><button class="btn alt" id="chg">Change dish</button></div>
+      <p class="small">${B2?'Open the pantry. Find everything you need and choose two or three extras to make the dish your own. Explain each choice: <i>I\'m adding… because…</i>':'Click the ingredients you need. Then choose two or three extras! Say: <i>I need… I want to add…</i>'}</p>
+      <div class="pantry">${pool.map(([n])=>`<button data-n="${esc(n)}" class="${bag.has(n)?'in':''}">${esc(n)}</button>`).join('')}</div>
+      <p id="pm" class="small" aria-live="polite">${need?`You still need ${need} main ingredient${need>1?'s':''}.`:'All the main ingredients are here!'} Extras: ${extras}</p>
+      <div class="row"><button class="btn" id="nx2" ${need||extras<1?'disabled':''}>Make the recipe</button></div>`;
+      $('#chg').onclick=()=>{step=1;draw()};
+      el.querySelector('.pantry').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;
+        if(!all.some(x=>x[0]===n)){b.classList.add('no');$('#pm').textContent=SILLY.includes(n)?`${n[0].toUpperCase()+n.slice(1)}?! Not in my kitchen!`:`Hmm, ${n} in ${d.n.toLowerCase()}? I don't think so!`;return}
+        bag.has(n)?bag.delete(n):bag.add(n);draw()};
+      $('#nx2').onclick=()=>{step=3;order=[];draw()};
+      return;
+    }
+    const chosen=d.ext.filter(x=>bag.has(x[0]));
+    const ing=`<div class="recipe"><b>Ingredients</b><ul>${[...d.base,...chosen].map(x=>`<li>${esc(B2?x[2]:x[1])}</li>`).join('')}</ul></div>`;
+    if(step===3){
+      if(!B2){
+        const steps=d.a2,sh=shuffle(steps.map((s,i)=>[s,i]));
+        el.innerHTML=`<b class="big" style="font-size:22px">${esc(d.n)}</b>${ing}
+        <p class="small">Put the steps in the right order. Click the first step, then the next…</p>
+        <ol class="method" id="mt">${order.map(i=>`<li>${esc(steps[i])}</li>`).join('')}</ol>
+        <div class="flakes" id="sq">${sh.filter(([,i])=>!order.includes(i)).map(([s,i])=>`<button data-i="${i}">${esc(s)}</button>`).join('')}</div>
+        <p id="om" class="small"></p>
+        ${order.length===steps.length?`<div class="card">Last step: ${chosen.map(x=>`<b>Put ${esc(x[0])} on top.</b>`).join(' ')||'Enjoy!'}<br><span class="small">Now tell the recipe: <i>First, … Then, … After that, … Finally, …</i></span></div><div class="row"><button class="btn" id="nx3">Name your dish</button></div>`:''}`;
+        const sq=$('#sq');if(sq)sq.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i===order.length){order.push(i);draw()}else{b.classList.remove('t');void b.offsetWidth;b.classList.add('t');$('#om').textContent='Not yet! What do we do before that?'}};
+      }else{
+        const tw=TW[Math.floor(Math.random()*TW.length)];
+        el.innerHTML=`<b class="big" style="font-size:22px">${esc(d.n)}</b>${ing}
+        <div class="card"><b>Explain the method out loud.</b><p class="small" style="margin:6px 0">Use these verbs: <i>${esc(d.verbs)}</i></p><p class="small" style="margin:0">Link the steps: <i>Once… · Meanwhile… · until… · otherwise… · As soon as…</i></p><div class="row"><button class="btn alt" id="mdl">Show the model method</button></div><p id="mdt" hidden>${esc(d.b2)}${chosen.length?' Finally, finish it off with '+esc(chosen.map(x=>x[0]).join(' and '))+'.':''}</p></div>
+        <div class="card"><b>Chef's challenge</b><p class="big" style="font-size:19px;margin:6px 0" id="twt">${esc(tw)}</p><p class="small" style="margin:0">Use: <i>If…, I'd… · I could use… instead of… · I'd rather… · It might be better to…</i></p><div class="row"><button class="btn red" id="ntw">Another challenge</button></div></div>
+        <div class="row"><button class="btn" id="nx3">Name your dish</button></div>`;
+        $('#mdl').onclick=()=>{$('#mdt').hidden=false};
+        $('#ntw').onclick=()=>{$('#twt').textContent=TW[Math.floor(Math.random()*TW.length)]};
+      }
+      const n3=$('#nx3');if(n3)n3.onclick=()=>{step=4;draw()};
+      return;
+    }
+    el.innerHTML=`<b class="big" style="font-size:22px">${esc(d.n)}</b>${ing}
+    <div class="card"><label for="dish-name"><b>Give your dish a special name</b></label><input type="text" id="dish-name" placeholder="${B2?'e.g. Midnight Velvet Chocolate':'e.g. Snowy Night Chocolate'}">
+    <p class="small" style="margin:10px 0 4px">${B2?'Write a menu description (two sentences) and sell it to the class.':'Tell the class about your dish: <i>My dish is… It has… It is…</i>'}</p>
+    <textarea id="dish-desc" rows="3"></textarea><p class="small">Words: <i>${esc(ADJ)}</i></p></div>
+    <div class="row"><button class="btn alt" id="again">Cook another dish</button></div>`;
+    $('#again').onclick=()=>{step=1;draw()};
+  };
+  draw();
+};
+
+R.lie=el=>{
+  const B2=LV==='b2';
+  const T=B2?[['It\'s clearly the middle of winter, and snow is falling steadily over the old town.'],['Towering above the rooftops is a soft pink clock tower with a dark pointed spire.'],['The carousel has two levels, and its roof is striped black and white.'],['Every single horse on the carousel is painted jet black.','They\'re white.'],['On the left stands a tall pink house, its windows full of toys and people.'],['Judging by the empty square, most people must have gone home already.','The square is full of people.'],['The bare trees on either side are wrapped in tiny lights.'],['Hardly anyone is carrying shopping bags.','Lots of people are carrying bags.'],['At the front, a child is being pulled across the snow on a sled.'],['Nobody seems to be in a hurry, despite the cold.']]
+   :[['It\'s a snowy evening in the old square.'],['There is a tall clock tower. It is pink.'],['There is a carousel in the middle of the square.'],['The horses on the carousel are brown.','They\'re white.'],['There are big Christmas trees behind the carousel.'],['It\'s raining.','It\'s snowing.'],['People are wearing coats and hats.'],['There are market stalls with red and white roofs.'],['All the shop windows are closed and dark.','They\'re bright and full of light.'],['A little girl in a red coat is near the carousel.']];
+  // listening version: each sentence is a recording (audio/lie_a2_01.mp3 …); without a file the text is shown instead
+  let found=0,wrong=0,seq=false;
+  el.innerHTML=`<p class="small" style="margin-top:-6px">${B2?'Listen to each sentence and look at the picture. Is it true, or is it a lie?':'Listen. Look at the picture. True or lie?'}</p>
+  <div class="row"><button class="btn" id="pall">Play all</button><button class="btn alt" id="stx">Show all text</button></div>
+  <div class="lies">${T.map((t,i)=>`<div class="li" data-i="${i}"><button class="pl" aria-label="Play sentence ${i+1}">▶</button><span class="lt"><b>${i+1}.</b> <span class="tx" hidden>${esc(t[0])}</span><span class="hd">Sentence ${i+1}</span></span><span class="tl"><button data-v="t">True</button><button data-v="l">Lie!</button></span></div>`).join('')}</div>
+  <div class="row"><b id="lf">Lies found: 0 / 3</b><button class="btn alt" id="lw">What is true?</button></div><p id="lt" class="small" hidden>${esc(T.filter(t=>t[1]).map(t=>t[1]).join(' '))}</p>`;
+  const rows=[...el.querySelectorAll('.li')];
+  const reveal=r=>{r.querySelector('.tx').hidden=false;r.querySelector('.hd').hidden=true};
+  const play=(i,then)=>{
+    if(AU)AU.pause();rows.forEach(r=>r.classList.remove('on'));const r=rows[i];r.classList.add('on');
+    AU=new Audio(`audio/lie_${LV}_${String(i+1).padStart(2,'0')}.mp3`);
+    AU.onended=()=>{r.classList.remove('on');then&&then()};
+    AU.onerror=()=>{reveal(r);r.classList.add('noaudio');AU.onended()};
+    AU.play().catch(()=>AU.onerror());
+  };
+  const playFrom=i=>{if(!seq||i>=rows.length){seq=false;$('#pall').textContent='Play all';return}play(i,()=>later(()=>playFrom(i+1),1500))};
+  $('#pall').onclick=()=>{if(seq){seq=false;clearT();if(AU)AU.pause();rows.forEach(r=>r.classList.remove('on'));$('#pall').textContent='Play all';return}seq=true;$('#pall').textContent='Stop';playFrom(0)};
+  $('#stx').onclick=()=>rows.forEach(reveal);
+  el.querySelector('.lies').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;const r=b.closest('.li'),i=+r.dataset.i;
+    if(b.classList.contains('pl')){seq=false;$('#pall').textContent='Play all';play(i);return}
+    if(r.dataset.a)return;const lie=!!T[i][1],ok=(b.dataset.v==='l')===lie;
+    if(!ok){wrong++;b.classList.remove('t');void b.offsetWidth;b.classList.add('t','bad');return}
+    r.dataset.a=1;b.classList.add('ok');reveal(r);if(lie){r.classList.add('f');found++}
+    $('#lf').textContent='Lies found: '+found+' / 3'+(found===3?' — well done! Now correct them.':'');
+  };
+  $('#lw').onclick=()=>{$('#lt').hidden=false};
+};
+
+R.postcard=el=>{
+  const B2=LV==='b2';
+  el.innerHTML=`<div class="post"><textarea id="pc-text" placeholder="${B2?'Dear …,&#10;You\'ll never guess what happened tonight…':'Dear …,&#10;I\'m on the old square. It\'s … and … . I\'m wearing … . Right now I\'m … . Tonight I\'m going to … .'}"></textarea><div><div class="stamp"></div><label for="pc-to">To</label><input type="text" id="pc-to"><label for="pc-from">From</label><input type="text" id="pc-from" placeholder="a mystery person"></div></div>
+  <div class="row"><button class="btn alt" id="cp">Copy text</button><span class="small" id="cpm">Read it aloud. Can the others guess who wrote it?</span></div>
+  <p class="small">${B2?'80–100 words. Include one secret and use: <i>I\'d been …ing for hours when… · If only… · You\'ll never guess what…</i> Give hints, don\'t describe your clothes!':'40–50 words. Use: <i>I\'m wearing… · Right now I\'m… · Tonight I\'m going to… · I can see…</i>'}</p>`;
+  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText('To: '+$('#pc-to').value+'\n'+$('#pc-text').value+'\nFrom: '+$('#pc-from').value);$('#cpm').textContent='Copied!'}catch(e){$('#cpm').textContent='Copy is not available here.'}};
+};
+
+R.storytime=el=>{
+  const B2=LV==='b2';
+  const A2T=["Come and sit down, children. Are you all here? Good. Tonight's story is about a snowman. A very special snowman.", "Many years ago, on this square, a little girl called Rosie made a snowman with her grandpa. It was the last day of the year. The snowman had a carrot nose, two black buttons for eyes and a long red scarf. Rosie gave him a name: Mr Button.", "When the snowman was ready, Rosie hugged him. \"Goodbye, Mr Button,\" she said. \"I promise I'll come back tomorrow!\"", "Mr Button couldn't speak. But he could hear. And he could wait. So he waited.", "The next day, Rosie didn't come. Her family moved to a new city, far away. But Mr Button didn't know that. He looked at the square, and he waited.", "Spring came. The sun was warm, and Mr Button got smaller and smaller. Soon there was only a carrot, two buttons and a red scarf on the grass. A kind old woman found them. \"Someone will need these,\" she said, and she put them in a box in the bookshop.", "Next winter, the snow came back. The children of the square found the box, and they made Mr Button again, in the same place. Mr Button opened his button eyes and looked for Rosie. But she didn't come.", "This happened again and again. Every winter, Mr Button came back. Every winter, he waited. The children grew up. The trees grew tall. The carousel got new lights. But Mr Button never stopped waiting.", "\"Why are you waiting?\" asked a little bird one year. \"She is never going to come.\" \"She promised,\" said Mr Button. \"And I believe her.\"", "Then, one New Year's Eve, a woman in a red coat walked across the square. She held the hand of a little boy. She stopped in front of the snowman. She looked at the carrot nose, the button eyes and the old red scarf. And her eyes filled with tears.", "\"Mr Button?\" she said. \"You're still here! I'm sorry I'm late. Twenty-five years late!\"", "The little boy looked up. \"Mummy, who is he?\" \"He's my oldest friend,\" said Rosie. \"And now he's your friend too.\"", "The boy took off his blue scarf and put it around Mr Button's neck. \"Now you have two scarves,\" he said. \"One from Mummy and one from me.\"", "Mr Button couldn't speak. But if you looked very carefully, you could see a little smile under his carrot nose.", "And that is the end of my story. Remember, children: a promise is like a snowman. It's easy to make. But you must come back to it. Now, off you go! And if you see a snowman with two scarves… say hello from me!"];
+  const B2T=["Settle down, settle down. Room on the bench for one more? Lovely. Now, tonight's story is about a snowman. Not just any snowman, mind you. The most patient snowman who ever lived.", "A long time ago, on this very square, a little girl called Rosie spent the last afternoon of the year building a snowman with her grandfather. By the time the lamps came on, he was finished: a carrot for a nose, two shiny black buttons for eyes, and Rosie's own red scarf wrapped twice around his neck.", "She decided, for reasons nobody ever quite understood, to call him Mr Button. As she was leaving, she flung her arms around him. \"Don't go anywhere,\" she whispered. \"I promise I'll be back tomorrow.\"", "Now, snowmen can't talk. But they can listen, and they are remarkably good at waiting. So Mr Button waited.", "What he couldn't have known was that Rosie's family was leaving town the very next morning. Her father had found work in a city hundreds of miles away, and there simply wasn't time to say goodbye.", "When spring arrived, Mr Button grew thinner and thinner, until all that remained on the wet grass was a carrot, two buttons and a faded red scarf. The old lady who ran the bookshop gathered them up. \"Somebody's going to want these,\" she muttered, and tucked them away in a box behind the counter.", "The following winter, the children of the square discovered that box and, without anyone telling them to, rebuilt Mr Button in exactly the same spot. It became a tradition. Every December the snow returned, and so did Mr Button, gazing patiently across the square as if he were expecting someone.", "Years went by. The children who had built him had children of their own. The carousel was repainted, the trees grew taller, the bookshop turned into a café. And still Mr Button waited.", "\"Why do you bother?\" a sparrow asked him one bitterly cold evening. \"She's never coming back. Nobody keeps a promise for that long.\" \"She will,\" said Mr Button. \"Some promises just take longer than others.\"", "And then, one New Year's Eve, a woman in a red coat came across the square, holding the hand of a small boy. She stopped dead in front of the snowman. She took in the carrot, the buttons, the faded scarf, and for a moment she couldn't say anything at all.", "\"Mr Button?\" she managed at last. \"You waited? I'm so sorry. I'm a little late. Twenty-five years late, to be precise.\"", "The boy tugged at her sleeve. \"Who is he, Mum?\" \"He's the oldest friend I have,\" Rosie said, wiping her eyes and laughing at the same time. \"And I think he's been waiting to meet you.\"", "Without a word, the boy unwound his own blue scarf and wrapped it around the snowman's neck, right next to the red one. \"There,\" he said. \"Now you'll never be cold.\"", "Snowmen can't smile, of course. Everybody knows that. But those who were on the square that night will swear that, just for a second, the corners of his mouth turned up.", "So, what can we learn from Mr Button? Perhaps this: a promise is easy to make, like a snowman. Keeping it is the hard part. But it's never too late to come back and keep it.", "Now, off you go. And if you happen to pass a snowman wearing two scarves… do give him my regards."];
+  const T=B2?B2T:A2T;
+  const ORDER=['Rosie makes a snowman with her grandpa.','Rosie promises to come back.','Rosie\'s family moves away.','Mr Button melts in spring.','The children make Mr Button again.','Rosie comes back with her son.'];
+  const TF=[['Rosie makes the snowman with her mum.',0],['The snowman has a red scarf.',1],['Rosie comes back the next day.',0],['The children make Mr Button again every winter.',1],['The boy gives Mr Button a blue scarf.',1]];
+  const QB=[['Why didn\'t Rosie come back the next day?','Her family left town the next morning, and there was no time to say goodbye.'],['Why did the old lady keep the carrot, the buttons and the scarf?','She felt that somebody would want them one day.'],['How did Mr Button become a tradition?','Every winter the children rebuilt him in the same spot, without anyone telling them to.'],['What does he mean by "Some promises just take longer than others"?','A promise is not broken just because it is late. He still trusts Rosie.'],['Why did the boy give him his scarf?','To welcome a new friend and keep him warm, so the friendship goes on.']];
+  const VOC=['flung her arms around','remarkably','muttered','tucked away','stopped dead','unwound'];
+  el.innerHTML=`<p class="lead" style="margin-top:-6px">${B2?'Near the market stalls, an old man is sitting on a bench with a book, and three children are hanging on his every word. You stop, and you can\'t help listening…':'Look! An old man is sitting on a bench. He is reading a story to three children. Stop and listen!'}</p>
+  <div class="card"><b class="big" style="font-size:21px">The Snowman Who Waited</b>
+  <div class="row"><button class="btn" id="play">Listen</button><button class="btn alt" id="back10" hidden>Back 10 sec</button><span class="small" id="pst"></span></div>
+  <div id="pline" style="padding:8px 0;cursor:pointer"><div class="timer"><i id="pbar" style="width:0;transition:none"></i></div></div></div>
+  ${B2?'':'<div class="card"><b>Before you listen.</b> Look at the words and guess the story: <i>snowman · scarf · promise · wait · come back</i></div>'}
+  <div id="tasks"></div>
+  <details class="card"><summary><b>Show the story text</b></summary>${T.map(p=>`<p>${esc(p)}</p>`).join('')}</details>`;
+  // the whole tale is one recording: audio/storytime_a2.mp3, audio/storytime_b2.mp3
+  let au=null;const play=$('#play'),back=$('#back10');
+  const mm=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+  const tick=a=>{const b=$('#pbar');if(b&&AU===a&&a.duration){b.style.width=a.currentTime/a.duration*100+'%';$('#pst').textContent=mm(a.currentTime)+' / '+mm(a.duration)}};
+  play.onclick=()=>{
+    if(!au){const a=au=new Audio(`audio/storytime_${LV}.mp3`);
+      a.ontimeupdate=()=>tick(a);a.onended=()=>{play.textContent='Listen again'};
+      a.onerror=()=>{au=null;back.hidden=true;play.textContent='Listen';$('#pst').textContent='No recording yet. The teacher reads the story (text below).'}}
+    if(au.paused){AU=au;au.play().catch(()=>{});play.textContent='Pause';back.hidden=false}else{au.pause();play.textContent='Continue'}};
+  back.onclick=()=>{if(au){au.currentTime=Math.max(0,au.currentTime-10);tick(au)}};
+  $('#pline').onclick=e=>{if(!au||!au.duration)return;const r=$('#pline').getBoundingClientRect();au.currentTime=(e.clientX-r.left)/r.width*au.duration;tick(au)};
+  const tk=$('#tasks');
+  if(!B2){
+    let ord=[];const sh=shuffle(ORDER.map((s,k)=>[s,k]));
+    const drawO=()=>{$('#ord').innerHTML=`<ol class="method">${ord.map(k=>`<li>${esc(ORDER[k])}</li>`).join('')}</ol><div class="flakes">${sh.filter(([,k])=>!ord.includes(k)).map(([s,k])=>`<button data-k="${k}">${esc(s)}</button>`).join('')}</div>`};
+    tk.innerHTML=`<div class="card"><b>1. While you listen: put the events in order.</b><div id="ord"></div></div>
+    <div class="card"><b>2. True or false?</b>${TF.map((t,k)=>`<div class="row" style="margin:6px 0"><span style="flex:1">${esc(t[0])}</span><span class="opts" style="grid-template-columns:repeat(2,minmax(0,90px))" data-ok="${t[1]}"><button data-v="1">True</button><button data-v="0">False</button></span></div>`).join('')}</div>
+    <div class="card"><b>3. What is the lesson of the story?</b><div class="opts" id="mor" style="margin-top:8px"><button data-ok="1">A promise is easy to make, but you must keep it.</button><button>Snowmen don't like spring.</button><button>Don't build snowmen on the square.</button></div><p class="small" style="margin:8px 0 0">And you? Do you always keep your promises?</p></div>`;
+    drawO();
+    $('#ord').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;if(k===ord.length){ord.push(k);drawO()}else{b.classList.remove('t');void b.offsetWidth;b.classList.add('t')}};
+    tk.querySelectorAll('span[data-ok]').forEach(g=>{g.onclick=e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.classList.remove('ok','bad'));b.classList.add(b.dataset.v===g.dataset.ok?'ok':'bad')}});
+    $('#mor').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#mor').querySelectorAll('button').forEach(x=>x.classList.remove('ok','bad'));b.classList.add(b.dataset.ok?'ok':'bad')};
+  }else{
+    tk.innerHTML=`<div class="card"><b>1. While you listen, answer the questions.</b>${QB.map((q,k)=>`<p style="margin:10px 0 4px">${esc(q[0])}</p><button class="btn alt" data-a="${k}" style="min-height:36px;padding:6px 12px;font-size:14px">Show answer</button><p class="small" id="qa${k}" hidden>${esc(q[1])}</p>`).join('')}</div>
+    <div class="card"><b>2. Words from the story.</b> Explain them in your own words or find a synonym: <i>${esc(VOC.join(' · '))}</i></div>
+    <div class="card"><b>3. Discuss.</b> Is a promise still a promise after twenty-five years? Have you ever kept a promise that was hard to keep?</div>
+    <div class="card"><b>4. Retell.</b> Tell the story as the boy or as the sparrow.</div>`;
+    tk.onclick=e=>{const b=e.target.closest('[data-a]');if(b)$('#qa'+b.dataset.a).hidden=false};
+  }
+};
+
+// plays audio/<name>_<level>.mp3; a missing file just moves on
+// then(ok, why): ok=false when nothing was heard; a failed or stuck download is tried once more
+const CLIP={};
+const preload=names=>names.forEach(n=>{const k=n+'_'+LV;if(!CLIP[k])fetch(`audio/${k}.mp3`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{CLIP[k]=URL.createObjectURL(b)}).catch(()=>{})});
+function voice(name,then,again){
+  if(AU)AU.pause();const k=name+'_'+LV,a=AU=new Audio(CLIP[k]||`audio/${k}.mp3${again?'?again':''}`);let over=false,heard=false;
+  const fin=(ok,why)=>{if(over)return;over=true;clearTimeout(w);then&&then(ok,why)};
+  const retry=()=>{if(over)return;if(AU!==a||again){fin(false,'load');return}over=true;clearTimeout(w);setTimeout(()=>{if(AU===a)voice(name,then,true)},300)};
+  const w=setTimeout(()=>{if(!heard&&!a.paused)retry()},6000);
+  a.onplaying=()=>{heard=true};a.onended=()=>fin(true);a.onerror=retry;
+  a.play().catch(e=>{if(e.name==='NotAllowedError')fin(false,'blocked');else if(!a.error&&AU===a)fin(false,'stopped')})}
+// ---- Christmas Around the World: guess the country, collect a passport stamp ----
+let WORLD_DONE={};
+R.world=el=>{
+  const B2=LV==='b2';
+  // [country, A2 clue, B2 clue, wrong options, fun fact]
+  const C=[
+   ['Spain','At midnight, people eat twelve grapes, one with each bell. Then they make a wish!','As the clock strikes twelve, everyone tries to eat twelve grapes, one on every chime. Finish them all in time, and you\'ll supposedly have twelve lucky months ahead.',['Italy','Mexico'],'Some people practise with small seedless grapes before the big night!'],
+   ['Japan','Many families eat fried chicken from a fast food restaurant on Christmas Day. They order it weeks before!','A clever advertising campaign in the 1970s turned a bucket of fast-food fried chicken into the country\'s favourite Christmas dinner. Families often have to order it weeks in advance.',['the USA','South Korea'],'The campaign was called "Kentucky for Christmas". It started in 1974.'],
+   ['Ukraine','People put a small spider web on the Christmas tree. It brings good luck!','Instead of tinsel, many families hang tiny spider webs on the tree. According to an old legend, a spider once decorated a poor widow\'s bare tree with shining silver webs.',['Poland','Finland'],'Finding a spider web on Christmas morning is said to bring luck all year.'],
+   ['Venezuela','In the capital, people go to church on roller skates before Christmas! Some streets are closed for cars.','In the capital, it has become a tradition to roller-skate to early morning church services in the days before Christmas, and some streets are even closed to traffic so that people can skate safely.',['Brazil','Argentina'],'Children sometimes tie a string to their toe and hang it out of the window, so skaters can tug it to wake them up!'],
+   ['Iceland','A giant Christmas cat lives in the mountains. It eats people with no new clothes!','Children are warned about an enormous cat that roams the snowy countryside at Christmas and eats anyone who hasn\'t received a new item of clothing. So, naturally, everyone gets new socks.',['Norway','Canada'],'The cat\'s name is Jólakötturinn, the Yule Cat.'],
+   ['Denmark','On New Year\'s Eve, people throw old plates at their friends\' doors. Lots of plates mean lots of friends!','On New Year\'s Eve, people smash old plates and glasses against the front doors of friends and family. Waking up to a big pile of broken china means you\'re well loved.',['Greece','Germany'],'People also jump off chairs at midnight to "leap" into the New Year.'],
+   ['Scotland','After midnight, the first visitor brings a small present, like coal or shortbread. It brings luck for the new year.','At Hogmanay, the first person to cross your doorstep after midnight, the "first-footer", should bring symbolic gifts such as coal, salt or shortbread. A tall, dark-haired visitor is believed to be especially lucky.',['Ireland','Wales'],'Everyone sings "Auld Lang Syne" at midnight, holding hands in a circle.'],
+   ['Brazil','People wear white clothes and go to the beach. They jump over seven waves and make seven wishes!','Millions of people dressed in white head to the beach on New Year\'s Eve, where they jump over seven waves, making a wish with each one, and throw flowers into the sea as an offering.',['Portugal','Spain'],'White is believed to bring peace for the coming year.']];
+  const PH=B2?['It is believed that…','I\'d love to try…','In my country, we…','I\'d rather not…']:['I think it\'s…','I like this tradition because…','In my country, we…'];
+  let open=null;
+  const draw=()=>{
+    const got=C.filter(c=>WORLD_DONE[c[0]]);
+    el.innerHTML=`<div class="passport"><b>My travel passport</b><div class="stamps">${C.map(c=>`<span class="stamp ${WORLD_DONE[c[0]]?'on':''}">${WORLD_DONE[c[0]]?esc(c[0]):'?'}</span>`).join('')}</div><span class="small">${got.length} / ${C.length} countries</span></div>
+    <div class="cards">${C.map((c,i)=>`<button class="pcard ${WORLD_DONE[c[0]]?'done':''}" data-i="${i}"><span>Postcard ${i+1}</span>${WORLD_DONE[c[0]]?`<b>${esc(c[0])}</b>`:'<b>Where is it?</b>'}</button>`).join('')}</div>
+    <div id="pc"></div>
+    ${got.length===C.length?`<div class="card"><b>${B2?'Which tradition would you bring to your country, and which one would you rather avoid? Why?':'Which tradition do you like best? Why?'}</b><p class="small" style="margin:6px 0 0">${esc(PH.join(' · '))}</p></div>`:''}`;
+    el.querySelector('.cards').onclick=e=>{const b=e.target.closest('button');if(b){open=+b.dataset.i;card()}};
+    if(open!==null)card();
+  };
+  const card=()=>{
+    const c=C[open],opts=shuffle([c[0],...c[3]]),done=WORLD_DONE[c[0]];
+    $('#pc').innerHTML=`<div class="card postc"><div class="small">Postcard ${open+1}</div><p class="big" style="font-size:19px;margin:6px 0 10px">${esc(B2?c[2]:c[1])}</p>
+    <b>Which country is it?</b><div class="opts" style="margin-top:8px">${opts.map(o=>`<button data-o="${esc(o)}" class="${done&&o===c[0]?'ok':''}">${esc(o)}</button>`).join('')}</div>
+    <p id="ff" class="small" ${done?'':'hidden'} style="margin:10px 0 0"><b>Did you know?</b> ${esc(c[4])}</p></div>`;
+    $('#pc').querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||WORLD_DONE[c[0]])return;
+      if(b.dataset.o===c[0]){WORLD_DONE[c[0]]=1;b.classList.add('ok');$('#ff').hidden=false;setTimeout(draw,1400)}else{b.classList.add('bad');b.classList.remove('t');void b.offsetWidth;b.classList.add('t')}};
+    $('#pc').scrollIntoView({block:'nearest',behavior:'smooth'});
+  };
+  draw();
+};
+
+// ---- Wish Lanterns: write a wish, light a lantern; in the finale all lanterns fly together ----
+let LANTERNS=[];
+try{LANTERNS=JSON.parse(localStorage.getItem('clock-lanterns'))||[]}catch(e){}
+const saveLanterns=()=>{try{localStorage.setItem('clock-lanterns',JSON.stringify(LANTERNS))}catch(e){}};
+const LANTERN_SVG='<svg viewBox="0 0 60 80" aria-hidden="true"><defs><radialGradient id="lg" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#ffb347"/><stop offset="1" stop-color="#e2483d"/></radialGradient></defs><path d="M10 6 L50 6 L56 62 Q30 72 4 62 Z" fill="url(#lg)"/><path d="M10 6 L50 6" stroke="#b5412f" stroke-width="3"/><ellipse cx="30" cy="66" rx="9" ry="5" fill="#ffe9a8"/><ellipse cx="30" cy="64" rx="3" ry="5" fill="#fff"/></svg>';
+function flyLantern(text,delay=0,x){
+  const d=document.createElement('div');d.className='lantern';d.innerHTML=LANTERN_SVG+(text?`<span>${esc(text)}</span>`:'');
+  d.style.left=(x??(15+Math.random()*60))+'vw';d.style.animationDelay=delay+'ms';d.style.setProperty('--sway',(Math.random()*12-6)+'vw');
+  document.body.appendChild(d);setTimeout(()=>d.remove(),9500+delay);
+}
+R.lanterns=el=>{
+  const B2=LV==='b2';
+  const START=B2?['I wish I could…','This year I\'m going to…','I hope that…','I\'d love to…','If I could change one thing, I\'d…']:['I want to…','I hope…','Next year I\'m going to…','I wish for…'];
+  const draw=()=>{
+    el.innerHTML=`<div class="card"><label for="wish-text"><b>${B2?'Write a wish for the new year. Be specific, and say why it matters to you.':'Write your New Year wish.'}</b></label>
+    <div class="row" style="margin:8px 0">${START.map(t=>`<button class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <textarea id="wish-text" rows="2" maxlength="90" placeholder="${B2?'I wish I could…':'I want to…'}"></textarea>
+    <div class="row"><button class="btn" id="light">Light the lantern</button><span class="small" id="wm"></span></div></div>
+    <div class="card"><b>Lanterns waiting for midnight</b> <span class="small">(they fly together after the twelve bells)</span>
+    ${LANTERNS.length?`<ul class="wlist">${LANTERNS.map((w,i)=>`<li><span>${esc(w)}</span><button class="ghost" data-x="${i}" aria-label="Remove">✕</button></li>`).join('')}</ul>`:'<p class="small" style="margin:6px 0 0">No lanterns yet. Write the first wish!</p>'}</div>`;
+    el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const t=$('#wish-text');t.value=b.dataset.t.replace('…',' ');t.focus()});
+    $('#light').onclick=()=>{const v=$('#wish-text').value.trim();if(v.length<3){$('#wm').textContent='Write a few words first.';return}
+      LANTERNS.push(v.slice(0,90));saveLanterns();flyLantern(v,0,30);draw();$('#wm').textContent='Your lantern is in the sky!'};
+    el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{LANTERNS.splice(+b.dataset.x,1);saveLanterns();draw()});
+  };
+  draw();
+};
+const releaseLanterns=()=>{const L=LANTERNS.length?LANTERNS:[''];const n=Math.max(L.length,8);for(let i=0;i<n;i++)flyLantern(L[i]||'',i*450,5+((i*37)%86))};
+
+R.clock=el=>{
+  const n=GEAR.filter(s=>done[s.id]).length,all=n===GEAR.length,B2=LV==='b2';
+  const line=all?(B2?'You\'ve done it! Every single gear is back where it belongs. Now, are you ready? Let\'s count down together!':'You found all the gears! Thank you! Now let\'s count together!')
+   :(B2?'Not quite there yet, I\'m afraid. A few gears are still missing. Have another look around the square.':'We need more gears! Go back to the square, please.');
+  el.innerHTML=`<div class="card"><div class="row" style="margin:0 0 6px"><button class="pl sm" id="rk" aria-label="Play again">▶</button><span class="small">The clock keeper says:</span></div><p class="big" style="margin:0">“${esc(line)}”</p></div><p class="lead">The clock has ${n} of ${GEAR.length} gears.</p><div class="row"><button class="btn" id="ring">${all?'Start the countdown':'Ring the bells'}</button>${all?'':'<span class="small">Teacher: you can ring them anyway.</span>'}</div>`;
+  if(!all)later(()=>voice('clock_01'),900);
+  $('#rk').onclick=()=>voice(all?'clock_02':'clock_01');
+  $('#ring').onclick=()=>finale(all);
+};
+function finale(all){
+  let ctx=null;try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  $('#fin').classList.add('on');const c=$('#count'),h=$('#fin h2'),p=$('#fin p'),x=$('#finx');h.hidden=p.hidden=x.hidden=true;
+  c.textContent='';
+  const bells=()=>{let k=0;const step=()=>{k++;c.textContent='🔔 '+k;if(Amb.has())Amb.shot('fin_bell',.7,1);else if(ctx)bell(ctx,ctx.currentTime);if(k<12)setTimeout(step,900);else setTimeout(()=>{c.textContent='00:00';h.hidden=p.hidden=x.hidden=false;burst=1;document.body.classList.add('party');Amb.go('party');Amb.shot('fin_fireworks',.6);voice('clock_03');releaseLanterns()},600)};step()};
+  const countdown=()=>{let t=10;const tick=()=>{c.textContent=t;if(t-->1)setTimeout(tick,1000);else setTimeout(bells,1000)};tick()};
+  if(all)voice('clock_02',countdown);else countdown();
+}
+function bell(ctx,t){
+  [[523,1],[1046,.5],[1568,.25]].forEach(([f,g])=>{const o=ctx.createOscillator(),v=ctx.createGain();o.frequency.value=f;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.25*g,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+1.6);o.connect(v).connect(ctx.destination);o.start(t);o.stop(t+1.7)});
+}
+$('#finx').onclick=()=>{Amb.stop('fin_fireworks');Amb.go(null);$('#fin').classList.remove('on');burst=0;document.body.classList.remove('party');location.hash=''};
+
+// snow
+const cv=$('#snow'),cx=cv.getContext('2d');let fl=[],burst=0;
+const rs=()=>{cv.width=innerWidth;cv.height=innerHeight;fl=Array.from({length:Math.round(innerWidth*innerHeight/9000)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.2+.6,v:Math.random()*.6+.3,w:Math.random()*6}))};
+rs();addEventListener('resize',rs);
+const cols=['#f4c35a','#e2483d','#ffffff','#7fd8a0'];
+function tick(t){
+  cx.clearRect(0,0,cv.width,cv.height);
+  fl.forEach(f=>{f.y+=f.v*(burst?2.5:1);f.x+=Math.sin(t/1500+f.w)*.3;if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}
+    cx.fillStyle=burst?cols[Math.floor(f.w)%4]:'rgba(255,255,255,.85)';cx.beginPath();cx.arc(f.x,f.y,burst?f.r*1.8:f.r,0,7);cx.fill()});
+  requestAnimationFrame(tick);
+}
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(tick);
+
+drawGears();
+// intro: narrator (intro_01) then the clock keeper (intro_02); shown once per visit, again from the Intro button
+const INTRO={a2:[['Narrator','It\'s the last night of the year! The square is full of people. But look at the clock! It stopped at 11:59. The clock keeper needs ten gears. Can you help her?'],['The clock keeper','Hello! I\'m the clock keeper. Please find my gears! Click on a light to start!']],
+ b2:[['Narrator','It\'s New Year\'s Eve, and the whole town has gathered in the old square. But something is wrong: the clock in the tower stopped at exactly 11:59, and if it doesn\'t start again, midnight will never come. The clock keeper has lost ten golden gears all over the square. Will you help her find them before it\'s too late?'],['The clock keeper','Oh, thank goodness you\'re here! I\'ve been looking everywhere, but my eyes aren\'t what they used to be. Each glowing light on the square hides a task. Finish it, and a gear is yours.']]};
+function openStart(){
+  $('#slines').innerHTML=INTRO[LV].map(([w,t])=>`<p><small>${w}</small>${esc(t)}</p>`).join('');
+  $('#sgo').hidden=false;$('#start').classList.remove('play');$('#start').classList.add('on');
+}
+const closeStart=()=>{if(AU)AU.pause();$('#start').classList.remove('on');try{sessionStorage.setItem('clock-intro','1')}catch(e){}};
+$('#sgo').onclick=()=>{
+  const ps=[...document.querySelectorAll('#slines p')];$('#sgo').hidden=true;$('#start').classList.add('play');
+  ps.forEach(p=>p.classList.remove('on'));ps[0].classList.add('on');
+  voice('intro_01',()=>{ps[1].classList.add('on');voice('intro_02',()=>later(closeStart,1200))});
+};
+$('#sskip').onclick=closeStart;
+$('#sopen').onclick=openStart;
+document.querySelector('.lvl').addEventListener('click',()=>{if($('#start').classList.contains('on'))openStart()});
+let seen=false;try{seen=sessionStorage.getItem('clock-intro')}catch(e){}
+if(!seen&&!location.hash)openStart();
+route();
+}
+</script>
+</body>
+</html>
