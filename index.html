@@ -17,7 +17,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 h1,h2,h3{font-family:var(--head);margin:0;line-height:1.1}
 
 #stage{position:fixed;inset:0;overflow:hidden}
-#bg{position:absolute;inset:-40px;background:url(square.jpg) center/cover;filter:blur(28px) brightness(.45) saturate(1.2);transform:scale(1.1)}
+#world .tw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:twinkle 3.4s ease-in-out infinite alternate}body.zoomed #world .tw{animation:none;opacity:.3}#world .t2{animation-duration:4.6s;animation-delay:-2s}#world .t3{animation-duration:2.7s;animation-delay:-1.2s}
+@keyframes twinkle{from{opacity:.04}to{opacity:.62}}@media(prefers-reduced-motion:reduce){#world .tw{animation:none;opacity:.25}}
+#bg{position:absolute;inset:-40px;background:url(square2.webp) center/cover;filter:blur(28px) brightness(.45) saturate(1.2);transform:scale(1.1)}
 #world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform 1.15s cubic-bezier(.65,0,.25,1),filter .8s}
 #world img{display:block;width:100%;height:100%;border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at var(--vx,50%) var(--vy,50%),transparent 18%,rgba(5,10,25,.78) 75%);opacity:0;transition:opacity 1s}
@@ -229,7 +231,7 @@ details summary{cursor:pointer;color:var(--gold);padding:4px 0}
 /* postcard */
 .post{background:#fbf3e4;color:#2c1a12;border-radius:6px;padding:16px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .post textarea{min-height:170px;background:transparent;border:0;border-right:2px dashed #c9b59a;border-radius:0;color:#2c1a12;font-family:'Fraunces',serif;font-size:17px}
-.post .stamp{width:64px;height:76px;margin-left:auto;background:url(square.jpg) center 15%/cover;border:4px dotted #fbf3e4;outline:2px solid #c9b59a}
+.post .stamp{width:64px;height:76px;margin-left:auto;background:url(square2.webp) center 15%/cover;border:4px dotted #fbf3e4;outline:2px solid #c9b59a}
 .post label{display:block;font-size:13px;color:#7a5f4a;margin-top:10px}
 .post input{background:transparent;border:0;border-bottom:1px solid #c9b59a;border-radius:0;padding:4px 0}
 @media(max-width:520px){.post{grid-template-columns:1fr}.post textarea{border-right:0;border-bottom:2px dashed #c9b59a}}
@@ -255,7 +257,7 @@ details summary{cursor:pointer;color:var(--gold);padding:4px 0}
 <body>
 <div id="stage">
   <div id="bg"></div>
-  <div id="world"><img src="square.jpg" alt="A snowy old town square at night with a lit carousel, Christmas trees, a clock tower and people in winter coats"></div>
+  <div id="world"><img id="sqimg" src="square2.webp" alt="A snowy old town square at night with a lit carousel, Christmas trees, a clock tower and people in winter coats"><img class="tw" src="glow1.webp" alt="" aria-hidden="true"><img class="tw t2" src="glow2.webp" alt="" aria-hidden="true"><img class="tw t3" src="glow3.webp" alt="" aria-hidden="true"></div>
   <div id="vig"></div>
 </div>
 <canvas id="snow"></canvas>
@@ -383,7 +385,7 @@ let ROUTING=false,CH_WANT=null;
 const setChar=k=>{if(ROUTING)CH_WANT=k;else Char.show(k)};
 // ---- background sounds: one map of what is heard where; voices always come first ----
 const Amb=window.Amb=(()=>{
-  const V={on:1,quiet:.4,off:0},LABEL={on:'♪ Sound: on',quiet:'♪ Sound: quiet',off:'♪ Sound: off'};
+  const V={on:.8,quiet:.32,off:0},LABEL={on:'♪ Sound: on',quiet:'♪ Sound: quiet',off:'♪ Sound: off'};
   // place → loops with their volume; `once` = a sound on arrival; `rnd` = now and then
   const SCENE={
     square:{loops:{bg_square:.6,bg_wind:.3},rnd:1},
@@ -399,6 +401,18 @@ const Amb=window.Amb=(()=>{
     party:{loops:{bg_square:.35}}};
   const QUIET={loops:{bg_square:.07}};                       // listening and memory stations
   const RND=[['rnd_snow1',.5],['rnd_snow2',.5],['rnd_sleigh',.4],['rnd_kids1',.28],['rnd_kids2',.28],['rnd_dog1',.2],['rnd_dog2',.2],['rnd_horse',.45],['rnd_carriage',.4],['fin_bell',.1]];
+  // background jazz: six songs in random order, one flows into the next; silent where the place has its own tune
+  const SONGS=[1,2,3,4,5,6],FADE=5,MUSIC={square:.5,stall:.34,kitchen:.34,windows:.3,postcard:.36,storytime:.16,world:.36,lanterns:.36,carousel:0,clock:0,party:0};
+  const mVol=()=>scene in MUSIC?MUSIC[scene]:.16;
+  let mus,song=null,next=null,order=[],lastSong=0,mBusy=false,mRetry=0;
+  const pick=()=>{if(!order.length){order=SONGS.slice().sort(()=>Math.random()-.5);if(order[0]===lastSong)order.push(order.shift())}return lastSong=order.shift()};
+  const loadSong=n=>fetch('music/jazz_'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(b=>({n,b}));
+  const playSong=x=>{const t=ctx.currentTime,g=ctx.createGain(),src=ctx.createBufferSource();src.buffer=x.b;src.connect(g).connect(mus);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+FADE*.6);g.gain.setValueAtTime(1,t+x.b.duration-FADE);g.gain.linearRampToValueAtTime(0,t+x.b.duration);src.start();
+    song={n:x.n,end:t+x.b.duration,src};src.onended=()=>{src.disconnect();g.disconnect()}};
+  const music=()=>{if(!ctx||mode==='off')return;const left=song?song.end-ctx.currentTime:0;
+    if(!next&&!mBusy&&left<25&&Date.now()>mRetry){mBusy=true;loadSong(pick()).then(x=>{next=x}).catch(()=>{mRetry=Date.now()+15000}).finally(()=>{mBusy=false})}
+    if(next&&left<=FADE){const x=next;next=null;playSong(x)}};
   let ctx=null,master,duck,mode='on',scene='square',shots=[],boost=0,nextRnd=0,lastRnd='';
   const buf={},live={};
   try{const m=localStorage.getItem('clock-sound');if(m in V)mode=m}catch(e){}
@@ -419,21 +433,21 @@ const Amb=window.Amb=(()=>{
   const start=()=>{if(ctx){if(ctx.state==='suspended'&&!document.hidden)ctx.resume();return}
     try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
     const lim=ctx.createDynamicsCompressor();lim.threshold.value=-8;lim.connect(ctx.destination);
-    master=ctx.createGain();master.gain.value=V[mode];master.connect(lim);fx=ctx.createGain();fx.connect(lim);
-    duck=ctx.createGain();duck.connect(master);mix();nextRnd=Date.now()+6000;load('fin_bell')};
+    master=ctx.createGain();master.gain.value=V[mode];master.connect(lim);fx=ctx.createGain();fx.gain.value=.8;fx.connect(lim);
+    duck=ctx.createGain();duck.connect(master);mus=ctx.createGain();mus.gain.value=mVol();mus.connect(duck);mix();nextRnd=Date.now()+6000;load('fin_bell')};
   ['pointerdown','keydown'].forEach(e=>addEventListener(e,start,true));
   document.addEventListener('visibilitychange',()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume()});
   const talking=()=>!!REC||!!(AU&&!AU.paused&&!AU.ended&&!AU.error&&AU.readyState>1);
   setInterval(()=>{if(!ctx)return;const t=talking();
-    to(duck.gain,t?.12:1,t?.08:.6);
+    to(duck.gain,t?.12:1,t?.08:.6);music();
     if(live.loc_carousel&&scene==='carousel')to(live.loc_carousel.g.gain,Date.now()<boost?1:SCENE.carousel.loops.loc_carousel,.4);
     if(SCENE[scene]&&SCENE[scene].rnd&&!t&&Date.now()>nextRnd){let r;do r=RND[Math.floor(Math.random()*RND.length)];while(r[0]===lastRnd);
       lastRnd=r[0];nextRnd=Date.now()+10000+Math.random()*14000;shot(r[0],r[1])}},120);
   const btn=()=>{const b=$('#snd');b.textContent=LABEL[mode];b.classList.toggle('off',mode==='off')};
   $('#snd').onclick=()=>{mode={on:'quiet',quiet:'off',off:'on'}[mode];try{localStorage.setItem('clock-sound',mode)}catch(e){}btn();if(ctx)to(master.gain,V[mode],.15)};btn();
-  return {go(id){id=id||'square';if(id===scene)return;scene=id;shots.forEach(x=>to(x.g.gain,0,.3));mix();const o=SCENE[id]&&SCENE[id].once;if(o)setTimeout(()=>{if(scene===id)shot(o,.45)},900)},
+  return {go(id){id=id||'square';document.body.classList.toggle('zoomed',id!=='square');if(id===scene)return;scene=id;if(ctx)to(mus.gain,mVol(),.9);shots.forEach(x=>to(x.g.gain,0,.3));mix();const o=SCENE[id]&&SCENE[id].once;if(o)setTimeout(()=>{if(scene===id)shot(o,.45)},900)},
     shot,spin(ms){boost=Date.now()+ms},stop(n){shots.filter(x=>x.n===n).forEach(x=>to(x.g.gain,0,.5))},
-    has:()=>!!ctx,state:()=>({mode,scene,duck:duck&&duck.gain.value,master:master&&master.gain.value,live:Object.fromEntries(Object.entries(live).map(([k,l])=>[k,+l.g.gain.value.toFixed(2)])),shots:shots.map(x=>x.n)})};
+    has:()=>!!ctx,skip(){if(song){try{song.src.stop(ctx.currentTime+.3)}catch(e){}song.end=ctx.currentTime+2}},state:()=>({mode,scene,song:song&&song.n,left:song&&song.end-ctx.currentTime,music:mus&&+mus.gain.value.toFixed(2),duck:duck&&duck.gain.value,master:master&&master.gain.value,live:Object.fromEntries(Object.entries(live).map(([k,l])=>[k,+l.g.gain.value.toFixed(2)])),shots:shots.map(x=>x.n)})};
 })();
 function route(){
   if(AU){AU.pause();AU=null}Mic.stop();
@@ -459,7 +473,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)location.hash=''});
 const CROWD=[600,720,1080,941],LEFT=[40,640,300,941],RIGHT=[1340,600,1650,941];
 function picker(el,target,r,onOk,box,hint){
   const [x0,y0,x1,y1]=box||[0,0,IW,IH],bw=x1-x0,bh=y1-y0;
-  el.innerHTML=`<div class="pic${box?' wide':''}" style="aspect-ratio:${bw}/${bh}"><img src="square.jpg" alt="The square. Click on the person." style="width:${IW/bw*100}%;left:${-x0/bw*100}%;top:${-y0/bh*100}%"></div><p class="small" style="text-align:center" id="pmsg">Click on the person in the picture.</p>`;
+  el.innerHTML=`<div class="pic${box?' wide':''}" style="aspect-ratio:${bw}/${bh}"><img src="square2.webp" alt="The square. Click on the person." style="width:${IW/bw*100}%;left:${-x0/bw*100}%;top:${-y0/bh*100}%"></div><p class="small" style="text-align:center" id="pmsg">Click on the person in the picture.</p>`;
   const pic=el.querySelector('.pic'),msg=el.querySelector('#pmsg');
   pic.onclick=e=>{
     const b=pic.getBoundingClientRect(),x=x0+(e.clientX-b.left)/b.width*bw,y=y0+(e.clientY-b.top)/b.height*bh;
@@ -641,7 +655,7 @@ R.overheard=el=>{
     const sh=(a,b,lo,hi)=>{if(a<lo){b+=lo-a;a=lo}if(b>hi){a-=b-hi;b=hi}return [Math.max(a,lo),Math.min(b,hi)]};
     [x0,x1]=sh(x0,x1,lim[0]-120,lim[2]+120);[x0,x1]=sh(x0,x1,0,IW);[y0,y1]=sh(y0,y1,0,IH);
     const bw=x1-x0,bh=y1-y0;
-    $('#pk').innerHTML=`<p class="clue">${esc(CLUE[n][B2?1:0])}</p><div class="pic wide" style="aspect-ratio:${bw}/${bh}"><img src="square.jpg" alt="Part of the square. Click on the person who said it." style="width:${IW/bw*100}%;left:${-x0/bw*100}%;top:${-y0/bh*100}%"></div><p class="small" style="text-align:center" id="pmsg">${B2?'Who said it? Click on the person.':'Listen. Who is it? Click on the person.'}</p>`;
+    $('#pk').innerHTML=`<p class="clue">${esc(CLUE[n][B2?1:0])}</p><div class="pic wide" style="aspect-ratio:${bw}/${bh}"><img src="square2.webp" alt="Part of the square. Click on the person who said it." style="width:${IW/bw*100}%;left:${-x0/bw*100}%;top:${-y0/bh*100}%"></div><p class="small" style="text-align:center" id="pmsg">${B2?'Who said it? Click on the person.':'Listen. Who is it? Click on the person.'}</p>`;
     let solved=false;const pic=$('#pk .pic');
     pic.onclick=e=>{if(solved)return;
       const r=pic.getBoundingClientRect(),x=x0+(e.clientX-r.left)/r.width*bw,y=y0+(e.clientY-r.top)/r.height*bh;

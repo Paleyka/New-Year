@@ -18,3 +18,6 @@ Made for this site by synthesis:
 bg_wind, loc_clock, loc_fire, loc_chimes, rnd_sleigh, sfx_door, sfx_coins, fin_bell
 
 3D presents in the Market Stall: drawn for this site (lib/gifts.js) with three.js r160 (MIT licence, lib/three.LICENSE.txt).
+
+Background music (music/jazz_1 to jazz_6): from the compilation "Jolly Christmas Jazz Instrumental Songs - No Copyright", channel Hi Eiyan.
+Six songs, trimmed, levelled and compressed for this site.
