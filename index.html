@@ -17,6 +17,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 h1,h2,h3{font-family:var(--head);margin:0;line-height:1.1}
 
 #stage{position:fixed;inset:0;overflow:hidden}
+#tale{position:sticky;top:-16px;z-index:3;background:#14203f;box-shadow:0 10px 18px rgba(5,10,26,.55)}#tale .btn{white-space:nowrap}#tale.go #play{min-width:132px}
+@media(max-width:899px){#tale.go>b,#tale.go .key{display:none}#tale.go .row{margin:0}}
 #world .tw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:twinkle 3.4s ease-in-out infinite alternate}body.zoomed #world .tw{animation:none;opacity:.3}#world .t2{animation-duration:4.6s;animation-delay:-2s}#world .t3{animation-duration:2.7s;animation-delay:-1.2s}
 @keyframes twinkle{from{opacity:.04}to{opacity:.62}}@media(prefers-reduced-motion:reduce){#world .tw{animation:none;opacity:.25}}
 #bg{position:absolute;inset:-40px;background:url(square2.webp) center/cover;filter:blur(28px) brightness(.45) saturate(1.2);transform:scale(1.1)}
@@ -1019,8 +1021,8 @@ R.storytime=el=>{
   const QB=[['Why didn\'t Rosie come back the next day?','Her family left town the next morning, and there was no time to say goodbye.'],['Why did the old lady keep the carrot, the buttons and the scarf?','She felt that somebody would want them one day.'],['How did Mr Button become a tradition?','Every winter the children rebuilt him in the same spot, without anyone telling them to.'],['What does he mean by "Some promises just take longer than others"?','A promise is not broken just because it is late. He still trusts Rosie.'],['Why did the boy give him his scarf?','To welcome a new friend and keep him warm, so the friendship goes on.']];
   const VOC=['flung her arms around','remarkably','muttered','tucked away','stopped dead','unwound'];
   el.innerHTML=`<p class="lead" style="margin-top:-6px">${B2?'Near the market stalls, an old man is sitting on a bench with a book, and three children are hanging on his every word. You stop, and you can\'t help listening…':'Look! An old man is sitting on a bench. He is reading a story to three children. Stop and listen!'}</p>
-  <div class="card"><b class="big" style="font-size:21px">The Snowman Who Waited</b>
-  <div class="row"><button class="btn" id="play">Listen</button><button class="btn alt" id="back10" hidden>Back 10 sec</button><span class="small" id="pst"></span></div>
+  <div class="card" id="tale"><b class="big" style="font-size:21px">The Snowman Who Waited</b>
+  <div class="row"><button class="btn" id="play">▶ Listen</button><button class="btn alt" id="back10" hidden>Back 10 sec</button><span class="small" id="pst"></span><span class="small key" id="pkey" hidden>Space = pause</span></div>
   <div id="pline" style="padding:8px 0;cursor:pointer"><div class="timer"><i id="pbar" style="width:0;transition:none"></i></div></div></div>
   ${B2?'':'<div class="card"><b>Before you listen.</b> Look at the words and guess the story: <i>snowman · scarf · promise · wait · come back</i></div>'}
   <div id="tasks"></div>
@@ -1031,9 +1033,17 @@ R.storytime=el=>{
   const tick=a=>{const b=$('#pbar');if(b&&AU===a&&a.duration){b.style.width=a.currentTime/a.duration*100+'%';$('#pst').textContent=mm(a.currentTime)+' / '+mm(a.duration)}};
   play.onclick=()=>{
     if(!au){const a=au=new Audio(`audio/storytime_${LV}.mp3`);
-      a.ontimeupdate=()=>tick(a);a.onended=()=>{play.textContent='Listen again'};
-      a.onerror=()=>{au=null;back.hidden=true;play.textContent='Listen';$('#pst').textContent='No recording yet. The teacher reads the story (text below).'}}
-    if(au.paused){AU=au;au.play().catch(()=>{});play.textContent='Pause';back.hidden=false}else{au.pause();play.textContent='Continue'}};
+      a.ontimeupdate=()=>tick(a);a.onplay=()=>{play.textContent='❚❚ Pause'};a.onpause=()=>{play.textContent='▶ Continue'};a.onended=()=>{play.textContent='▶ Listen again'};
+      a.onerror=()=>{au=null;back.hidden=$('#pkey').hidden=true;play.textContent='▶ Listen';$('#pst').textContent='No recording yet. The teacher reads the story (text below).'}}
+    if(au.paused){AU=au;au.play().catch(()=>{});back.hidden=$('#pkey').hidden=false;$('#tale').classList.add('go')}else au.pause()};
+  // Space pauses the story wherever the page is scrolled
+  // (people who move with Tab still press buttons with Space)
+  let tab=false;const mouse=()=>{tab=false};
+  const key=e=>{if(!play.isConnected){removeEventListener('keydown',key,true);removeEventListener('pointerdown',mouse,true);return}
+    if(e.key==='Tab')tab=true;
+    if(e.code!=='Space'||e.repeat||!au||/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||(tab&&e.target!==document.body&&e.target!==play))return;
+    e.preventDefault();if(document.activeElement)document.activeElement.blur();play.click()};
+  addEventListener('keydown',key,true);addEventListener('pointerdown',mouse,true);
   back.onclick=()=>{if(au){au.currentTime=Math.max(0,au.currentTime-10);tick(au)}};
   $('#pline').onclick=e=>{if(!au||!au.duration)return;const r=$('#pline').getBoundingClientRect();au.currentTime=(e.clientX-r.left)/r.width*au.duration;tick(au)};
   const tk=$('#tasks');
