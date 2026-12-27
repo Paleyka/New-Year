@@ -247,6 +247,9 @@ details summary{cursor:pointer;color:var(--gold);padding:4px 0}
 #start.play #slines p{opacity:.3}#start.play #slines p.on{opacity:1}
 #slines p.on{opacity:1}#slines small{display:block;color:var(--gold);font-weight:800;font-size:13px}
 #snd.off{opacity:.6}
+#vol{position:fixed;z-index:8;width:min(300px,calc(100vw - 24px));padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:#14203f;box-shadow:0 16px 34px rgba(3,7,20,.6)}#vol[hidden]{display:none}
+#vol label{display:block;font-weight:700;font-size:15px}#vol label+label{margin-top:12px}#vol label[hidden]{display:none}#vol output{float:right;color:var(--muted);font-weight:400}
+#vol input{display:block;width:100%;height:32px;margin:2px 0 0;accent-color:var(--gold);cursor:pointer}
 @media(max-width:899px){body.zoom #bar h1,body.zoom #sopen{display:none}body.zoom #bar{gap:6px}}
 #fin{position:fixed;inset:0;z-index:9;display:none;place-items:center;text-align:center;background:radial-gradient(circle,rgba(13,23,51,.4),rgba(8,16,37,.92))}
 #fin.on{display:grid}
@@ -264,9 +267,13 @@ details summary{cursor:pointer;color:var(--gold);padding:4px 0}
 </div>
 <canvas id="snow"></canvas>
 <header id="bar">
-  <div class="row" style="margin:0;gap:12px"><h1>The clock stopped at 11:59</h1><button class="ghost" id="sopen">▶ Intro</button><button class="ghost" id="snd" title="Background sounds: on, quiet, off. Voices always play."></button></div>
+  <div class="row" style="margin:0;gap:12px"><h1>The clock stopped at 11:59</h1><button class="ghost" id="sopen">▶ Intro</button><button class="ghost" id="snd" aria-expanded="false" aria-controls="vol">♪ Sound</button></div>
   <div class="row" style="margin:0"><div class="lvl" role="group" aria-label="Level"><button data-l="a2">A2</button><button data-l="b2">B2</button></div><div id="gears" aria-label="Gears collected"></div></div>
 </header>
+<div id="vol" role="group" aria-label="Volume" hidden>
+  <label>Music and sounds<output id="vbo"></output><input type="range" id="vb" min="0" max="100" step="1"></label>
+  <label id="vvl">Voices<output id="vvo"></output><input type="range" id="vv" min="0" max="100" step="1"></label>
+</div>
 <section id="panel" aria-live="polite">
   <div id="ph"><button id="back">← Square</button><h2 id="pt"></h2></div>
   <div id="pb"></div>
@@ -357,6 +364,12 @@ function clearRoom(){document.querySelectorAll('.room').forEach(x=>x.remove())}
 function clearT(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]}
 
 let AU=null;
+// volume, 0–100: b = music and sounds, v = voices (recordings, the student's own answers)
+const VOL={b:65,v:100};
+try{const o=JSON.parse(localStorage.getItem('clock-vol')),m=localStorage.getItem('clock-sound');
+  if(o)['b','v'].forEach(k=>{if(Number.isFinite(o[k]))VOL[k]=Math.min(100,Math.max(0,o[k]))});else if(m)VOL.b={quiet:34,off:0}[m]??65}catch(e){}
+const loud=x=>Math.pow(x/100,1.6);                          // even steps for the ear
+const newVoice=u=>{const a=new Audio(u);a.volume=loud(VOL.v);a.addEventListener('play',()=>{a.volume=loud(VOL.v)});return a};
 // ---- characters: one reusable component + one central map (activity → character) ----
 const CHAR_ART={
   keeper:{src:'characters/clock-keeper.webp',side:'l',alt:'The clock keeper'},
@@ -387,7 +400,7 @@ let ROUTING=false,CH_WANT=null;
 const setChar=k=>{if(ROUTING)CH_WANT=k;else Char.show(k)};
 // ---- background sounds: one map of what is heard where; voices always come first ----
 const Amb=window.Amb=(()=>{
-  const V={on:.45,quiet:.16,off:0},LABEL={on:'♪ Sound: on',quiet:'♪ Sound: quiet',off:'♪ Sound: off'};
+  const bg=()=>.9*loud(VOL.b);
   // place → loops with their volume; `once` = a sound on arrival; `rnd` = now and then
   const SCENE={
     square:{loops:{bg_square:.6,bg_wind:.3},rnd:1},
@@ -412,12 +425,11 @@ const Amb=window.Amb=(()=>{
   const playSong=x=>{const t=ctx.currentTime,g=ctx.createGain(),src=ctx.createBufferSource();src.buffer=x.b;src.connect(g).connect(mus);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+FADE*.6);g.gain.setValueAtTime(1,t+x.b.duration-FADE);g.gain.linearRampToValueAtTime(0,t+x.b.duration);src.start();
     song={n:x.n,end:t+x.b.duration,src};src.onended=()=>{src.disconnect();g.disconnect()}};
-  const music=()=>{if(!ctx||mode==='off')return;const left=song?song.end-ctx.currentTime:0;
+  const music=()=>{if(!ctx||!VOL.b)return;const left=song?song.end-ctx.currentTime:0;
     if(!next&&!mBusy&&left<25&&Date.now()>mRetry){mBusy=true;loadSong(pick()).then(x=>{next=x}).catch(()=>{mRetry=Date.now()+15000}).finally(()=>{mBusy=false})}
     if(next&&left<=FADE){const x=next;next=null;playSong(x)}};
-  let ctx=null,master,duck,mode='on',scene='square',shots=[],boost=0,nextRnd=0,lastRnd='';
+  let ctx=null,master,duck,scene='square',shots=[],boost=0,nextRnd=0,lastRnd='';
   const buf={},live={};
-  try{const m=localStorage.getItem('clock-sound');if(m in V)mode=m}catch(e){}
   const load=n=>buf[n]=buf[n]||fetch('sounds/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>null);
   const to=(param,v,t)=>param.setTargetAtTime(v,ctx.currentTime,t);
   const loop=async(n,vol)=>{
@@ -428,14 +440,14 @@ const Amb=window.Amb=(()=>{
     else l.want=vol;
     to(l.g.gain,l.want,.7)};
   const mix=()=>{if(!ctx)return;const L=(SCENE[scene]||QUIET).loops;new Set([...Object.keys(live),...Object.keys(L)]).forEach(n=>loop(n,L[n]||0))};
-  const shot=async(n,vol=.6,effect)=>{if(!ctx||(!effect&&mode==='off'))return;const b=await load(n);if(!b)return;
+  const shot=async(n,vol=.6,effect)=>{if(!ctx||(!effect&&!VOL.b))return;const b=await load(n);if(!b)return;
     const g=ctx.createGain(),src=ctx.createBufferSource();g.gain.value=vol;src.buffer=b;src.connect(g).connect(effect?fx:duck);src.start();
     const it={src,g,n};shots.push(it);src.onended=()=>shots=shots.filter(x=>x!==it)};
   let fx;
   const start=()=>{if(ctx){if(ctx.state==='suspended'&&!document.hidden)ctx.resume();return}
     try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
     const lim=ctx.createDynamicsCompressor();lim.threshold.value=-8;lim.connect(ctx.destination);
-    master=ctx.createGain();master.gain.value=V[mode];master.connect(lim);fx=ctx.createGain();fx.gain.value=.5;fx.connect(lim);
+    master=ctx.createGain();master.gain.value=bg();master.connect(lim);fx=ctx.createGain();fx.gain.value=bg()*1.1;fx.connect(lim);
     duck=ctx.createGain();duck.connect(master);mus=ctx.createGain();mus.gain.value=mVol();mus.connect(duck);mix();nextRnd=Date.now()+6000;load('fin_bell')};
   ['pointerdown','keydown'].forEach(e=>addEventListener(e,start,true));
   document.addEventListener('visibilitychange',()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume()});
@@ -445,11 +457,20 @@ const Amb=window.Amb=(()=>{
     if(live.loc_carousel&&scene==='carousel')to(live.loc_carousel.g.gain,Date.now()<boost?1:SCENE.carousel.loops.loc_carousel,.4);
     if(SCENE[scene]&&SCENE[scene].rnd&&!t&&Date.now()>nextRnd){let r;do r=RND[Math.floor(Math.random()*RND.length)];while(r[0]===lastRnd);
       lastRnd=r[0];nextRnd=Date.now()+10000+Math.random()*14000;shot(r[0],r[1])}},120);
-  const btn=()=>{const b=$('#snd');b.textContent=LABEL[mode];b.classList.toggle('off',mode==='off')};
-  $('#snd').onclick=()=>{mode={on:'quiet',quiet:'off',off:'on'}[mode];try{localStorage.setItem('clock-sound',mode)}catch(e){}btn();if(ctx)to(master.gain,V[mode],.15)};btn();
+  const box=$('#vol'),sb=$('#snd');
+  const drawVol=()=>{$('#vb').value=VOL.b;$('#vv').value=VOL.v;$('#vbo').textContent=VOL.b?VOL.b+'%':'off';$('#vvo').textContent=VOL.v?VOL.v+'%':'off';sb.textContent=VOL.b?'♪ Sound':'♪ Sound: off';sb.classList.toggle('off',!VOL.b)};
+  const set=(k,x)=>{VOL[k]=+x;try{localStorage.setItem('clock-vol',JSON.stringify(VOL))}catch(e){}drawVol();
+    if(k==='v'){if(AU)AU.volume=loud(VOL.v)}else if(ctx){to(master.gain,bg(),.06);to(fx.gain,bg()*1.1,.06)}};
+  $('#vb').oninput=e=>set('b',e.target.value);$('#vv').oninput=e=>set('v',e.target.value);
+  {const t=new Audio();t.volume=.5;$('#vvl').hidden=t.volume!==.5}      // iPhone: pages cannot change the volume of recordings
+  const openVol=on=>{box.hidden=!on;sb.setAttribute('aria-expanded',on);if(on){const q=sb.getBoundingClientRect();box.style.top=q.bottom+8+'px';box.style.left=Math.max(12,Math.min(q.left,innerWidth-box.offsetWidth-12))+'px'}};
+  sb.onclick=()=>openVol(box.hidden);addEventListener('resize',()=>openVol(false));
+  addEventListener('pointerdown',e=>{if(!box.hidden&&!box.contains(e.target)&&e.target!==sb)openVol(false)},true);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden){e.stopImmediatePropagation();openVol(false);sb.focus()}},true);
+  drawVol();
   return {go(id){id=id||'square';document.body.classList.toggle('zoomed',id!=='square');if(id===scene)return;scene=id;if(ctx)to(mus.gain,mVol(),.9);shots.forEach(x=>to(x.g.gain,0,.3));mix();const o=SCENE[id]&&SCENE[id].once;if(o)setTimeout(()=>{if(scene===id)shot(o,.45)},900)},
     shot,spin(ms){boost=Date.now()+ms},stop(n){shots.filter(x=>x.n===n).forEach(x=>to(x.g.gain,0,.5))},
-    has:()=>!!ctx,skip(){if(song){try{song.src.stop(ctx.currentTime+.3)}catch(e){}song.end=ctx.currentTime+2}},state:()=>({mode,scene,song:song&&song.n,left:song&&song.end-ctx.currentTime,music:mus&&+mus.gain.value.toFixed(2),duck:duck&&duck.gain.value,master:master&&master.gain.value,live:Object.fromEntries(Object.entries(live).map(([k,l])=>[k,+l.g.gain.value.toFixed(2)])),shots:shots.map(x=>x.n)})};
+    has:()=>!!ctx,skip(){if(song){try{song.src.stop(ctx.currentTime+.3)}catch(e){}song.end=ctx.currentTime+2}},state:()=>({mode:VOL.b?'on':'off',vol:{...VOL},voice:AU&&AU.volume,scene,song:song&&song.n,left:song&&song.end-ctx.currentTime,music:mus&&+mus.gain.value.toFixed(2),duck:duck&&duck.gain.value,master:master&&master.gain.value,live:Object.fromEntries(Object.entries(live).map(([k,l])=>[k,+l.g.gain.value.toFixed(2)])),shots:shots.map(x=>x.n)})};
 })();
 function route(){
   if(AU){AU.pause();AU=null}Mic.stop();
@@ -511,7 +532,7 @@ R.carousel=el=>{
     return `<g data-h="${i}"><path d="M100 100L${100+95*Math.cos(a0)} ${100+95*Math.sin(a0)}A95 95 0 0 1 ${100+95*Math.cos(a1)} ${100+95*Math.sin(a1)}Z" fill="${cols[i%4]}"/>`+
     `<text x="${tx}" y="${ty}" transform="rotate(${(i+.5)*a} ${tx} ${ty})" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="800" fill="${i%2?'#3a1f14':'#fff'}">${h[0]}</text></g>`}).join('');
   // recordings: audio/carousel_intro_a2.mp3, audio/carousel_01_a2.mp3 … (a missing file is simply skipped)
-  const say=(name,then)=>{if(AU)AU.pause();AU=new Audio(`audio/carousel_${name}_${LV}.mp3`);AU.onended=()=>then&&then();AU.onerror=AU.onended;AU.play().catch(()=>AU.onerror())};
+  const say=(name,then)=>{if(AU)AU.pause();AU=newVoice(`audio/carousel_${name}_${LV}.mp3`);AU.onended=()=>then&&then();AU.onerror=AU.onended;const me=AU;me.play().catch(()=>{if(AU===me)me.onerror()})};
   el.innerHTML=`<div class="row" style="margin:0 0 8px"><button class="pl sm" id="rint" aria-label="Play the host again">▶</button><p class="small" style="margin:0;flex:1">${B2?'Ladies and gentlemen, hold on to your hats! Let\'s see which horse has a question for you.':'Round and round we go! Which horse is yours?'}</p></div>
   <div id="wheelbox"><svg id="wheel" viewBox="0 0 200 200"><circle cx="100" cy="100" r="99" fill="#f4c35a"/>${seg}<circle cx="100" cy="100" r="16" fill="#0d1733" stroke="#f4c35a" stroke-width="3"/></svg></div>
   <div class="row" style="justify-content:center"><button class="btn" id="spin">Spin!</button></div><p class="small" id="rode" style="text-align:center;margin:0 0 8px"></p><div id="q"></div>`;
@@ -590,7 +611,7 @@ R.stories=el=>{
     // recording of the whole story: audio/story_1_a2.mp3 …
     let au=null;const sp=$('#sp');
     sp.onclick=()=>{
-      if(!au){const a=au=new Audio(`audio/story_${i+1}_${LV}.mp3`);
+      if(!au){const a=au=newVoice(`audio/story_${i+1}_${LV}.mp3`);
         a.ontimeupdate=()=>{const b=$('#sb');if(b&&a.duration&&AU===a)b.style.width=a.currentTime/a.duration*100+'%'};
         a.onended=()=>{sp.textContent='Listen again'};
         a.onerror=()=>{au=null;sp.textContent='Listen';$('#sm').textContent='No recording yet. Read the text.'}}
@@ -637,7 +658,7 @@ R.overheard=el=>{
    ['Look for a red hat above a coat as blue as the winter sea.','Look for a hat as red as a robin\'s breast, on a coat of deep winter blue.'],
    ['Look for a tall gentleman right beside the Christmas tree.','Look for a gentleman with eighty winters behind him and a Christmas tree beside him.']];
   const N=8,ord=shuffle(L.map((_,i)=>i)).slice(0,N),jar=[];let k=0;
-  const say=(i,onFail)=>{if(AU)AU.pause();AU=new Audio(`audio/overheard_${String(i+1).padStart(2,'0')}_${LV}.mp3`);AU.onerror=onFail;AU.play().catch(()=>AU.onerror())};
+  const say=(i,onFail)=>{if(AU)AU.pause();AU=newVoice(`audio/overheard_${String(i+1).padStart(2,'0')}_${LV}.mp3`);AU.onerror=onFail;const me=AU;me.play().catch(()=>{if(AU===me)me.onerror()})};
   const draw=()=>{
     const n=ord[k],l=L[n];setChar(null);
     el.innerHTML=`<div class="row" style="margin:0"><span class="small" style="flex:1">Voice ${k+1} of ${N}</span><span class="jarc">✦ Wishes collected: ${jar.length} / ${N}</span></div>
@@ -778,7 +799,7 @@ R.stall=el=>{
         rec.textContent='■ Stop';rec.classList.add('live');nx.disabled=true;ms.textContent='Recording… Speak now!'}
       catch(e){Mic.on=false;rec.remove();nx.textContent=label;ms.textContent='The microphone is not available here. Just say your answer aloud, then go on.'}
       rec.disabled=false};
-    hear.onclick=()=>{if(AU)AU.pause();AU=new Audio(slot.me);AU.play().catch(()=>{})};
+    hear.onclick=()=>{if(AU)AU.pause();AU=newVoice(slot.me);AU.play().catch(()=>{})};
     nx.onclick=()=>{Mic.stop();next()};
     box.scrollIntoView({block:'nearest',behavior:'smooth'})};
   const goods=(title,pick)=>`<div class="card"><b>${title}</b><div class="goods" style="margin-top:8px">${G.map((g,i)=>`<button data-g="${i}" ${bag.includes(g)?'disabled':''}>${ICON[i]}<b>${esc(cap(g))}</b><span>${pick}</span></button>`).join('')}</div></div><div id="ans"></div>`;
@@ -824,7 +845,7 @@ R.stall=el=>{
     const all=$('#all');if(all){let run=0;all.onclick=()=>{const me=++run;if(all.dataset.on){all.dataset.on='';all.textContent='▶ Play the conversation';$('#who').textContent='';if(AU)AU.pause();return}
       all.dataset.on=1;all.textContent='■ Stop';const list=log.filter(x=>x.s||x.me);
       const step=i=>{if(me!==run||!all.isConnected)return;if(i>=list.length){run++;all.dataset.on='';all.textContent='▶ Play the conversation';$('#who').textContent='';return}
-        const x=list[i];$('#who').textContent=x.s?'The seller':'You';if(x.s)voice(x.s,()=>step(i+1));else{const a=AU=new Audio(x.me);a.onended=a.onerror=()=>step(i+1);a.play().catch(()=>step(i+1))}};step(0)}}};
+        const x=list[i];$('#who').textContent=x.s?'The seller':'You';if(x.s)voice(x.s,()=>step(i+1));else{const a=AU=newVoice(x.me);a.onended=a.onerror=()=>step(i+1);a.play().catch(()=>step(i+1))}};step(0)}}};
   gifts();
   preload(['stall_hello','stall_buy_01','stall_buy_02','stall_buy_03','stall_bye','stall_twist_'+pad(tw),...talk.map(i=>'stall_talk_'+pad(i))]);
   start();
@@ -1032,7 +1053,7 @@ R.storytime=el=>{
   const mm=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
   const tick=a=>{const b=$('#pbar');if(b&&AU===a&&a.duration){b.style.width=a.currentTime/a.duration*100+'%';$('#pst').textContent=mm(a.currentTime)+' / '+mm(a.duration)}};
   play.onclick=()=>{
-    if(!au){const a=au=new Audio(`audio/storytime_${LV}.mp3`);
+    if(!au){const a=au=newVoice(`audio/storytime_${LV}.mp3`);
       a.ontimeupdate=()=>tick(a);a.onplay=()=>{play.textContent='❚❚ Pause'};a.onpause=()=>{play.textContent='▶ Continue'};a.onended=()=>{play.textContent='▶ Listen again'};
       a.onerror=()=>{au=null;back.hidden=$('#pkey').hidden=true;play.textContent='▶ Listen';$('#pst').textContent='No recording yet. The teacher reads the story (text below).'}}
     if(au.paused){AU=au;au.play().catch(()=>{});back.hidden=$('#pkey').hidden=false;$('#tale').classList.add('go')}else au.pause()};
@@ -1073,7 +1094,7 @@ const CLIP={};
 const fileOf=n=>n.includes('_'+LV)?n:n+'_'+LV;
 const preload=names=>names.forEach(n=>{const k=fileOf(n);if(!CLIP[k])fetch(`audio/${k}.mp3`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{CLIP[k]=URL.createObjectURL(b)}).catch(()=>{})});
 function voice(name,then,again){
-  if(AU)AU.pause();const k=fileOf(name),a=AU=new Audio(CLIP[k]||`audio/${k}.mp3${again?'?again':''}`);let over=false,heard=false;
+  if(AU)AU.pause();const k=fileOf(name),a=AU=newVoice(CLIP[k]||`audio/${k}.mp3${again?'?again':''}`);let over=false,heard=false;
   const fin=(ok,why)=>{if(over)return;over=true;clearTimeout(w);then&&then(ok,why)};
   const retry=()=>{if(over)return;if(AU!==a||again){fin(false,'load');return}over=true;clearTimeout(w);setTimeout(()=>{if(AU===a)voice(name,then,true)},300)};
   const w=setTimeout(()=>{if(!heard&&!a.paused)retry()},6000);
