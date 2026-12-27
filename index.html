@@ -387,7 +387,7 @@ let ROUTING=false,CH_WANT=null;
 const setChar=k=>{if(ROUTING)CH_WANT=k;else Char.show(k)};
 // ---- background sounds: one map of what is heard where; voices always come first ----
 const Amb=window.Amb=(()=>{
-  const V={on:.8,quiet:.32,off:0},LABEL={on:'♪ Sound: on',quiet:'♪ Sound: quiet',off:'♪ Sound: off'};
+  const V={on:.45,quiet:.16,off:0},LABEL={on:'♪ Sound: on',quiet:'♪ Sound: quiet',off:'♪ Sound: off'};
   // place → loops with their volume; `once` = a sound on arrival; `rnd` = now and then
   const SCENE={
     square:{loops:{bg_square:.6,bg_wind:.3},rnd:1},
@@ -435,7 +435,7 @@ const Amb=window.Amb=(()=>{
   const start=()=>{if(ctx){if(ctx.state==='suspended'&&!document.hidden)ctx.resume();return}
     try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
     const lim=ctx.createDynamicsCompressor();lim.threshold.value=-8;lim.connect(ctx.destination);
-    master=ctx.createGain();master.gain.value=V[mode];master.connect(lim);fx=ctx.createGain();fx.gain.value=.8;fx.connect(lim);
+    master=ctx.createGain();master.gain.value=V[mode];master.connect(lim);fx=ctx.createGain();fx.gain.value=.5;fx.connect(lim);
     duck=ctx.createGain();duck.connect(master);mus=ctx.createGain();mus.gain.value=mVol();mus.connect(duck);mix();nextRnd=Date.now()+6000;load('fin_bell')};
   ['pointerdown','keydown'].forEach(e=>addEventListener(e,start,true));
   document.addEventListener('visibilitychange',()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume()});
