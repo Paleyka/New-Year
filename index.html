@@ -82,7 +82,6 @@ body.zoom .spot{opacity:0;pointer-events:none}
 .pic{position:relative;max-width:420px;margin:10px auto;cursor:crosshair;overflow:hidden;border-radius:10px}
 .pic.wide{max-width:100%}
 .pic img{position:absolute;display:block;max-width:none}
-.clue{margin:12px 0 4px;padding:8px 14px;border-left:4px solid #ff4fd8;background:rgba(255,79,216,.08);border-radius:0 10px 10px 0;font-family:var(--head);font-style:italic;font-size:18px;color:#ffd6f4}
 .mk{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:3px solid var(--ok);box-shadow:0 0 12px var(--ok);pointer-events:none}
 .mk.no{border-color:var(--red);box-shadow:0 0 12px var(--red);width:22px;height:22px;margin:-11px 0 0 -11px}
 
@@ -295,18 +294,17 @@ const S=[
  {id:'windows',name:'Behind the Window',x:490,y:420,z:2.2,intro:'Open a window. What is going on in there?'},
  {id:'kitchen',name:'Christmas Kitchen',x:85,y:680,z:2.3,intro:'The market needs a New Year dish. Choose one, pick your ingredients and make the recipe!'},
  {id:'stories',name:'Stories',x:790,y:800,z:2.2,intro:'Listen to a short story or read it. Find the person in the picture, then answer.'},
- {id:'overheard',name:'Overheard',x:1000,y:845,z:2.2,intro:'It\'s New Year\'s Eve and everyone is making wishes. Listen, find the person and collect their wish!'},
  {id:'eyewitness',name:'Eyewitness',x:836,y:470,z:'fit',intro:'Look at the square carefully. Then the picture disappears…'},
  {id:'lie',name:'Spot the Lie',x:836,y:470,z:'fit',intro:'Some of these sentences are not true. Can you catch them?'},
  {id:'postcard',name:'Postcard',x:430,y:830,z:2.3,intro:'Be someone from the picture. Write a postcard. Don\'t say who you are!'},
  {id:'storytime',name:'Story Time',x:1452,y:868,z:2.9,vig:[70,80],intro:''},
- {id:'world',name:'Around the World',x:215,y:285,z:2.3,intro:'Postcards from friends all over the world! Read each one and guess the country. Collect all the stamps!',bonus:1},
+ {id:'world',name:'Around the World',x:215,y:285,z:2.3,intro:'Postcards from friends all over the world! Read each one and guess the country. Collect all the stamps!'},
  {id:'lanterns',name:'Wish Lanterns',x:520,y:95,z:1.8,intro:'Write a wish for the new year and light a lantern. At midnight, all the lanterns will fly together!',bonus:1},
  {id:'clock',name:'Clock Tower',x:838,y:150,z:2.4,intro:''}
 ];
 // hotspot position for the eyewitness lamp (the station zooms out to the whole square)
 const SPOT={eyewitness:[150,110],lie:[1300,110],storytime:[1527,803]};
-const SPOT_COLOR={world:'#06d6a0',lanterns:'#ffb703',carousel:'#ff3b6b',stall:'#1fe5c8',windows:'#a77bff',kitchen:'#ff9a3c',stories:'#3fa9ff',overheard:'#ff4fd8',eyewitness:'#2ee0ff',lie:'#ff6a3d',postcard:'#7b8cff',storytime:'#ff9ad5',clock:'#f4c35a'};
+const SPOT_COLOR={world:'#06d6a0',lanterns:'#ffb703',carousel:'#ff3b6b',stall:'#1fe5c8',windows:'#a77bff',kitchen:'#ff9a3c',stories:'#3fa9ff',eyewitness:'#2ee0ff',lie:'#ff6a3d',postcard:'#7b8cff',storytime:'#ff9ad5',clock:'#f4c35a'};
 const GEAR=S.filter(s=>s.id!=='clock'&&!s.bonus);
 let LV='a2';try{LV=localStorage.getItem('clock-lesson-lv')||'a2'}catch(e){}
 const drawLv=()=>document.querySelectorAll('.lvl button').forEach(b=>b.classList.toggle('on',b.dataset.l===LV));
@@ -379,10 +377,9 @@ const CHAR_ART={
   lily:{src:'characters/lily.webp',side:'l',alt:'Lily'},
   gray:{src:'characters/mr-gray.webp',side:'l',alt:'Mr Gray'},
   rossi:{src:'characters/mr-rossi.webp',side:'l',alt:'Mr Rossi'}};
-// station → character; stations with several people pick inside (Stories tabs, Overheard voices)
+// station → character; stations with several people pick inside (Stories tabs)
 const STATION_CHAR={clock:'keeper',stall:'seller',carousel:'showman',storytime:'storyteller'};
 const STORY_CHAR=['lily','gray','keeper','rossi'];         // Stories tabs in order
-const OVERHEARD_CHAR={11:'gray'};                          // Overheard 12 (old gentleman), 0-based; the girl with her dad is not Lily
 Object.values(CHAR_ART).forEach(c=>{const i=new Image();i.src=c.src});   // preload
 const Char=(()=>{
   let curKey=null,el=null,t=null;
@@ -491,9 +488,9 @@ $('#back').onclick=()=>{location.hash=''};
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)location.hash=''});
 
-// clickable picture used by Stories and Overheard
+// clickable picture used by Stories
 // clickable picture; box=[x0,y0,x1,y1] shows only that part of the square, enlarged
-const CROWD=[600,720,1080,941],LEFT=[40,640,300,941],RIGHT=[1340,600,1650,941];
+const CROWD=[600,720,1080,941],RIGHT=[1340,600,1650,941];
 function picker(el,target,r,onOk,box,hint){
   const [x0,y0,x1,y1]=box||[0,0,IW,IH],bw=x1-x0,bh=y1-y0;
   el.innerHTML=`<div class="pic${box?' wide':''}" style="aspect-ratio:${bw}/${bh}"><img src="square2.webp" alt="The square. Click on the person." style="width:${IW/bw*100}%;left:${-x0/bw*100}%;top:${-y0/bh*100}%"></div><p class="small" style="text-align:center" id="pmsg">Click on the person in the picture.</p>`;
@@ -622,75 +619,6 @@ R.stories=el=>{
   };
   el.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
   show(STORY_TAB);
-};
-
-R.overheard=el=>{
-  const B2=LV==='b2';
-  // [A2 line, B2 line, [x,y], radius, wish label, part of the picture]; 8 of the 12 voices are picked each time; recordings: audio/overheard_01_a2.mp3 …
-  const L=[
-   ['Faster, Mum, faster! My present is on the sled with me!','Careful, Mum! If we go any faster, my present is going to fly right off the sled!',[813,893],16,'A sled ride with a present'],
-   ['This sled is very heavy! You and the present, ha ha!','I\'m pulling the sled, the shopping and you. Next year, it\'s your turn to pull me!',[757,870],16,'Next year\'s deal'],
-   ['This big red present is for my wife. Shh! It\'s a secret!','I\'ve hidden this present for three weeks. If she sees it before midnight, the surprise is ruined!',[1053,880],16,'The secret present'],
-   ['Look! I bought a present for Grandma with my own money!','I saved my pocket money for two whole months to buy this for Grandma. I can\'t wait to see her face!',[1585,817],18,'Grandma\'s present',RIGHT],
-   ['Dad, can we ride the carousel one more time? Please!','Dad, you promised: one more ride on the carousel and then hot chocolate. A promise is a promise!',[827,815],13,'One more ride'],
-   ['Happy New Year, my friend! Let\'s meet here again next year!','We\'ve met under this clock every New Year\'s Eve since we were at school. Same time next year?',[1007,863],14,'Friends forever'],
-   ['I love my big hat! The snow can\'t get in my eyes.','Everyone laughed at this hat, but look who\'s staying dry while it snows!',[930,907],16,'The best hat on the square'],
-   ['Mmm! I can smell hot chocolate. Where is it?','Something smells of cinnamon and chocolate, and I\'m not leaving this square until I find it!',[707,893],16,'The hot chocolate hunt'],
-   ['I want to buy gingerbread at the market. It\'s my favourite!','Those gingerbread hearts at the stall are calling my name. Just one more… or maybe three.',[1457,840],18,'Gingerbread hearts',RIGHT],
-   ['This is our first New Year together. Let\'s walk around the square!','Exactly one year ago we met right here, at this market. Shall we make it our New Year tradition?',[140,827],30,'A first New Year together',LEFT],
-   ['I\'m going home to cook New Year dinner for twelve people!','Twelve guests, one small oven and two hours until midnight. Wish me luck!',[203,867],18,'Dinner for twelve',LEFT],
-   ['Happy New Year! I\'m eighty, but I come here every year.','Eighty winters, and I still get excited when the carousel lights come on. Some things you never grow out of.',[1415,817],18,'Eighty happy winters',RIGHT]];
-  // two other people shown next to the speaker (chosen so the clue in the line tells them apart)
-  const D=[[[827,815],[870,860]],[[930,907],[707,893]],[[940,803],[677,870]],[[1540,847],[1457,840]],[[977,787],[1007,863]],[[977,787],[707,893]],
-           [[1007,863],[870,860]],[[870,860],[930,907]],[[1508,853],[1415,817]],[[203,867],[65,773]],[[120,827],[238,757]],[[1585,817],[1457,840]]];
-  // one picture clue per voice, shown above the picture: [A2, B2]
-  const CLUE=[
-   ['Look for a little one riding on a sled.','Look for someone enjoying a free ride across the snow.'],
-   ['Look for a mum in a snow-white hat with a rope in her hand.','Look for a hat as white as fresh snow, and a rope that leads to someone small.'],
-   ['Look for a man with a big red box in his hands.','Look for someone carrying a secret wrapped in red.'],
-   ['Look for a boy in a coat as green as a Christmas tree.','Look for the smallest shopper, dressed in evergreen.'],
-   ['Look for a little girl holding her dad\'s hand.','Look for a small hand inside a much bigger one.'],
-   ['Look for a coat as pink as a sugar mouse.','Look for a coat the colour of strawberry ice cream.'],
-   ['Look for the biggest hat on the square.','Look for a hat so wide it could be an umbrella.'],
-   ['Look for a coat as yellow as honey cake.','Look for a collar as soft and white as a snowdrift.'],
-   ['Look for a coat as red as a Christmas bauble.','Look for a coat the colour of holly berries.'],
-   ['Look for a honey-yellow coat arm in arm with a dark blue one.','Look for a honey-coloured coat that never lets go of a midnight-blue one.'],
-   ['Look for a red hat above a coat as blue as the winter sea.','Look for a hat as red as a robin\'s breast, on a coat of deep winter blue.'],
-   ['Look for a tall gentleman right beside the Christmas tree.','Look for a gentleman with eighty winters behind him and a Christmas tree beside him.']];
-  const N=8,ord=shuffle(L.map((_,i)=>i)).slice(0,N),jar=[];let k=0;
-  const say=(i,onFail)=>{if(AU)AU.pause();AU=newVoice(`audio/overheard_${String(i+1).padStart(2,'0')}_${LV}.mp3`);AU.onerror=onFail;const me=AU;me.play().catch(()=>{if(AU===me)me.onerror()})};
-  const draw=()=>{
-    const n=ord[k],l=L[n];setChar(null);
-    el.innerHTML=`<div class="row" style="margin:0"><span class="small" style="flex:1">Voice ${k+1} of ${N}</span><span class="jarc">✦ Wishes collected: ${jar.length} / ${N}</span></div>
-    <div class="card wishc"><div class="row" style="margin:0"><button class="pl sm" id="rp" aria-label="Listen again">▶</button><span class="big" id="ln" style="font-size:20px;flex:1">${B2?'Who whispered this wish?':'Listen! Who said it?'}</span></div><p id="lt" hidden>“${esc(B2?l[1]:l[0])}”</p></div>
-    <div id="pk"></div>
-    <div id="nx" hidden><div class="card"><b>${B2?'Make a New Year wish for this person.':'What is he or she wearing? Say: <i>Happy New Year, …!</i>'}</b></div><div class="row"><button class="btn" id="next">${k<N-1?'Next voice':'See all the wishes'}</button></div></div>
-    ${jar.length?`<div class="jar">${jar.map(j=>`<span>✦ ${esc(L[j][4])}</span>`).join('')}</div>`:''}`;
-    const showText=()=>{$('#lt').hidden=false};
-    say(n,showText);
-    $('#rp').onclick=()=>say(n,showText);
-    const cand=shuffle([[l[2],1],...D[n].map(c=>[c,0])]);
-    // zoom in on the three people: their bounding box plus room around, kept inside the picture part
-    const lim=l[5]||CROWD,xs=cand.map(c=>c[0][0]),ys=cand.map(c=>c[0][1]);
-    let x0=Math.min(...xs)-55,x1=Math.max(...xs)+55,y0=Math.min(...ys)-75,y1=Math.max(...ys)+40;
-    const minW=240;if(x1-x0<minW){const m=(x0+x1)/2;x0=m-minW/2;x1=m+minW/2}
-    const minH=(x1-x0)*.5;if(y1-y0<minH){const m=(y0+y1)/2;y0=m-minH/2;y1=m+minH/2}
-    const sh=(a,b,lo,hi)=>{if(a<lo){b+=lo-a;a=lo}if(b>hi){a-=b-hi;b=hi}return [Math.max(a,lo),Math.min(b,hi)]};
-    [x0,x1]=sh(x0,x1,lim[0]-120,lim[2]+120);[x0,x1]=sh(x0,x1,0,IW);[y0,y1]=sh(y0,y1,0,IH);
-    const bw=x1-x0,bh=y1-y0;
-    $('#pk').innerHTML=`<p class="clue">${esc(CLUE[n][B2?1:0])}</p><div class="pic wide" style="aspect-ratio:${bw}/${bh}"><img src="square2.webp" alt="Part of the square. Click on the person who said it." style="width:${IW/bw*100}%;left:${-x0/bw*100}%;top:${-y0/bh*100}%"></div><p class="small" style="text-align:center" id="pmsg">${B2?'Who said it? Click on the person.':'Listen. Who is it? Click on the person.'}</p>`;
-    let solved=false;const pic=$('#pk .pic');
-    pic.onclick=e=>{if(solved)return;
-      const r=pic.getBoundingClientRect(),x=x0+(e.clientX-r.left)/r.width*bw,y=y0+(e.clientY-r.top)/r.height*bh;
-      pic.querySelectorAll('.mk').forEach(m=>m.remove());
-      const ok=Math.abs(x-l[2][0])<l[3]+4&&y>l[2][1]-48&&y<l[2][1]+46,m=document.createElement('span');m.className='mk'+(ok?'':' no');
-      const [px,py]=ok?l[2]:[x,y];m.style.left=(px-x0)/bw*100+'%';m.style.top=(py-y0)/bh*100+'%';pic.appendChild(m);
-      if(ok){solved=true;$('#pmsg').textContent='Yes! That\'s the one.';showText();setChar(OVERHEARD_CHAR[n]);if(!jar.includes(n))jar.push(n);$('#nx').hidden=false;$('.jarc').textContent=`✦ Wishes collected: ${jar.length} / ${N}`}
-      else $('#pmsg').textContent='Not this one. Read the clue again and listen once more.'};
-    $('#next').onclick=()=>{if(k<N-1){k++;draw()}else end()};
-  };
-  const end=()=>{setChar(null);el.innerHTML=`<div class="card wishc"><b class="big" style="font-size:22px">The wish jar is full!</b><div class="jar">${jar.map(j=>`<span>✦ ${esc(L[j][4])}</span>`).join('')}</div><p class="small">${B2?'Which wish do you like most, and why? What is your own wish for next year?':'Which wish do you like? What is your New Year wish? <i>I want to… · I wish…</i>'}</p></div><div class="row"><button class="btn alt" id="again">Start again</button></div>`;$('#again').onclick=()=>{k=0;jar.length=0;draw()}};
-  draw();
 };
 
 // ---- 3D presents (lib/gifts.js draws them, lib/three.min.js is the engine): loaded only when the stall opens ----
